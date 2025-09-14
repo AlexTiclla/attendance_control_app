@@ -31,7 +31,7 @@ com.example.attendance_control_app
 
 ## 3. Modelo de Datos
 
-El sistema utiliza una base de datos SQLite local con las siguientes entidades:
+El sistema utiliza una base de datos Supabase nube con las siguientes entidades:
 
 - **Usuario**: Información básica de usuarios (docentes y estudiantes)
 - **Docente**: Información específica de docentes
@@ -165,10 +165,10 @@ El sistema utiliza una base de datos SQLite local con las siguientes entidades:
 
 - **Lenguaje**: Kotlin
 - **Plataforma**: Android
-- **Base de datos local**: SQLite (implementación nativa, sin Room)
+- **Base de datos nube**: Supabase (postgres)
 - **Generación/Lectura QR**: ZXing (biblioteca)
 - **Geolocalización**: Google Maps API
-- **Persistencia**: SharedPreferences, SQLite
+- **Persistencia**: SharedPreferences, Supabase
 - **Networking**: HttpURLConnection o bibliotecas como OkHttp (sin frameworks)
 - **UI**: Componentes nativos de Android y bibliotecas de UI
 

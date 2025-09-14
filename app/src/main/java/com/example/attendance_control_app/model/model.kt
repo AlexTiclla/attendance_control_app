@@ -1,4 +1,8 @@
 package com.example.attendance_control_app.model
+
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class Usuario(
     val id: Long?,
     val contrasena: String,
