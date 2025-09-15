@@ -13,15 +13,33 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Attendance_control_app">
+        
+        <!-- Actividad principal (punto de entrada) -->
         <activity
             android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        
+        <!-- Actividad de login -->
+        <activity
+            android:name=".view.auth.LoginActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Attendance_control_app.NoActionBar" />
+        
+        <!-- Actividad principal para estudiantes -->
+        <activity
+            android:name=".view.student.EstudianteMainActivity"
+            android:exported="false" />
+        
+        <!-- Actividad principal para docentes -->
+        <activity
+            android:name=".view.teacher.DocenteMainActivity"
+            android:exported="false" />
+            
     </application>
 
 </manifest>

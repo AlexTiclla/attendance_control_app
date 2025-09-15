@@ -1,3 +1,47 @@
 <resources>
-    <string name="app_name">attendance_control_app</string>
+    <string name="app_name">Control de Asistencia</string>
+    
+    <!-- Login Activity -->
+    <string name="control_asistencia">Control de Asistencia</string>
+    <string name="iniciar_sesion">Iniciar Sesión</string>
+    <string name="usuario">Usuario</string>
+    <string name="contrasena">Contraseña</string>
+    <string name="recordar_usuario">Recordar usuario</string>
+    <string name="ingrese_usuario_docente">Ingrese su número de registro (estudiante) o código de docente</string>
+    <string name="info_login">Estudiantes: usar número de registro\nDocentes: usar código de docente</string>
+    <string name="version_app">Versión 1.0.0</string>
+    <string name="app_logo">Logo de la aplicación</string>
+    
+    <!-- Mensajes generales -->
+    <string name="bienvenido">¡Bienvenido!</string>
+    <string name="error_conexion">Error de conexión. Verifique su internet.</string>
+    <string name="error_autenticacion">Error en la autenticación</string>
+    <string name="cerrando_sesion">Cerrando sesión...</string>
+    <string name="sesion_cerrada">Sesión cerrada exitosamente</string>
+    
+    <!-- Navegación -->
+    <string name="perfil">Perfil</string>
+    <string name="asistencia">Asistencia</string>
+    <string name="historial">Historial</string>
+    <string name="configuracion">Configuración</string>
+    <string name="cerrar_sesion">Cerrar Sesión</string>
+    
+    <!-- Estudiante -->
+    <string name="registrar_asistencia">Registrar Asistencia</string>
+    <string name="escanear_qr">Escanear QR</string>
+    <string name="codigo_manual">Código Manual</string>
+    <string name="mi_historial">Mi Historial</string>
+    
+    <!-- Docente -->
+    <string name="generar_qr">Generar QR</string>
+    <string name="monitoreo_tiempo_real">Monitoreo en Tiempo Real</string>
+    <string name="historial_completo">Historial Completo</string>
+    <string name="descargar_qr">Descargar QR</string>
+    
+    <!-- Errores comunes -->
+    <string name="campo_requerido">Este campo es requerido</string>
+    <string name="formato_invalido">Formato inválido</string>
+    <string name="usuario_no_encontrado">Usuario no encontrado</string>
+    <string name="contrasena_incorrecta">Contraseña incorrecta</string>
+    <string name="error_interno">Error interno del sistema</string>
 </resources>

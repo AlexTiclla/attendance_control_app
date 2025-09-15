@@ -6,4 +6,8 @@
     </style>
 
     <style name="Theme.Attendance_control_app" parent="Base.Theme.Attendance_control_app" />
+    <style name="Theme.Attendance_control_app.NoActionBar" parent="Theme.Attendance_control_app">
+    <item name="windowActionBar">false</item>
+    <item name="windowNoTitle">true</item>
+</style>
 </resources>

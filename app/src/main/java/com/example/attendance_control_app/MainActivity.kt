@@ -1,85 +1,80 @@
 package com.example.attendance_control_app
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.example.attendance_control_app.model.Usuario
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import io.github.jan.supabase.createSupabaseClient
-import io.github.jan.supabase.postgrest.Postgrest
-import io.github.jan.supabase.postgrest.postgrest
+import androidx.appcompat.app.AppCompatActivity
+import com.example.attendance_control_app.controller.AuthController
+import com.example.attendance_control_app.view.auth.LoginActivity
+import com.example.attendance_control_app.view.student.EstudianteMainActivity
+import com.example.attendance_control_app.view.teacher.DocenteMainActivity
 
-val supabase = createSupabaseClient(
-    supabaseUrl = "https://wrbolyhfgxmkpajwvnak.supabase.co",
-    supabaseKey = "sb_publishable_q4AHLP-OadkZJnkVKnywYw_MwbFG9q8"
-) {
-    install(Postgrest)
-}
-
-class MainActivity : ComponentActivity() {
+/**
+ * Actividad principal que actúa como punto de entrada de la aplicación
+ * Redirige al usuario según su estado de autenticación
+ */
+class MainActivity : AppCompatActivity() {
+    
+    private lateinit var authController: AuthController
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent {
-            // A surface container using the 'background' color from the theme
-            Surface(
-                modifier = Modifier.fillMaxSize(),
-                color = MaterialTheme.colorScheme.background
-            ) {
-                MostrarUsuarios()
-            }
-        }
+        
+        Log.d("MainActivity", "Iniciando MainActivity")
+        
+        // Inicializar controlador de autenticación
+        authController = AuthController(this)
+        
+        // Verificar el estado de la sesión y redirigir apropiadamente
+        redirigirSegunEstadoSesion()
     }
-}
-
-@Composable
-fun MostrarUsuarios() {
-    val usuarios = remember { mutableStateListOf<Usuario>() }
-
-    LaunchedEffect(Unit) {
+    
+    /**
+     * Redirige al usuario según su estado de sesión actual
+     */
+    private fun redirigirSegunEstadoSesion() {
         try {
-            withContext(Dispatchers.IO) {
-                val results = supabase.postgrest["usuario"].select().decodeList<Usuario>()
-                withContext(Dispatchers.Main) {
-                    usuarios.addAll(results)
+            if (authController.estaLogueado() && authController.validarSesionActual()) {
+                // Usuario ya está logueado, redirigir según tipo
+                val tipoUsuario = authController.obtenerTipoUsuarioActual()
+                Log.d("MainActivity", "Usuario ya logueado como: $tipoUsuario")
+                
+                val intent = when (tipoUsuario) {
+                    "ESTUDIANTE" -> Intent(this, EstudianteMainActivity::class.java)
+                    "DOCENTE" -> Intent(this, DocenteMainActivity::class.java)
+                    else -> {
+                        Log.w("MainActivity", "Tipo de usuario no reconocido: $tipoUsuario")
+                        // Si el tipo no es reconocido, cerrar sesión y ir al login
+                        authController.cerrarSesion()
+                        Intent(this, LoginActivity::class.java)
+                    }
                 }
+                
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                startActivity(intent)
+                
+            } else {
+                // No hay sesión válida, ir al login
+                Log.d("MainActivity", "No hay sesión válida, redirigiendo al login")
+                val intent = Intent(this, LoginActivity::class.java)
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                startActivity(intent)
             }
+            
         } catch (e: Exception) {
-            Log.e("SupabaseError", "Error al obtener usuarios: ${e.message}")
-            e.printStackTrace()
+            Log.e("MainActivity", "Error al verificar sesión: ${e.message}", e)
+            // En caso de error, ir al login por seguridad
+            val intent = Intent(this, LoginActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intent)
         }
+        
+        // Finalizar MainActivity ya que solo es un punto de entrada
+        finish()
     }
-
-    LazyColumn {
-        items(usuarios) { usuario ->
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(8.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .fillMaxWidth(),
-                    horizontalAlignment = Alignment.Start
-                ) {
-                    Text(text = "ID: ${usuario.id}", style = MaterialTheme.typography.bodyLarge)
-                    Text(text = "Nombre: ${usuario.nombre} ${usuario.apellido}", style = MaterialTheme.typography.bodyLarge)
-                    Text(text = "Correo: ${usuario.correo ?: "N/A"}", style = MaterialTheme.typography.bodyLarge)
-                    Text(text = "Teléfono: ${usuario.telefono ?: "N/A"}", style = MaterialTheme.typography.bodyLarge)
-                    Text(text = "Descripción: ${usuario.descripcion ?: "N/A"}", style = MaterialTheme.typography.bodyLarge)
-                }
-            }
-        }
+    
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.d("MainActivity", "MainActivity destruida")
     }
 }
