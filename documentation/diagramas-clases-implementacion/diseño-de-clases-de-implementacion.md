@@ -2,6 +2,8 @@
 
 Este documento contiene los diagramas de clases de implementación para cada caso de uso del sistema de control de asistencia. Estos diagramas muestran la estructura estática del sistema, incluyendo las clases que implementarán cada caso de uso siguiendo el patrón MVC.
 
+> **Nota**: La aplicación utiliza Supabase con PostgreSQL como base de datos en la nube, en lugar de SQLite local.
+
 ## CU7: Inicio de Sesión
 
 ```mermaid
@@ -30,29 +32,29 @@ classDiagram
         -manejarErrorAutenticacion(error: Exception): ResultadoAutenticacion
     }
     class AuthService {
+        -supabase: SupabaseClient
         +autenticar(usuario: String, password: String): ResultadoAutenticacion
-        -verificarContraseña(contraseñaIngresada: String, contraseñaAlmacenada: String): boolean
+        -manejarRespuestaSupabase(response: Response): ResultadoAutenticacion
         -generarSesion(usuario: Usuario): Sesion
-        -encriptarContraseña(contraseña: String): String
     }
     class UsuarioDAO {
+        -supabase: SupabaseClient
         +buscarUsuario(nombreUsuario: String): Usuario?
         +buscarUsuarioPorId(id: Long): Usuario?
         +buscarUsuarioPorCorreo(correo: String): Usuario?
-        -mapearCursorAUsuario(cursor: Cursor): Usuario
+        -mapearJsonAUsuario(jsonData: JsonObject): Usuario
     }
-    class DatabaseHelper {
-        -DB_NAME: String
-        -DB_VERSION: Int
-        +onCreate(db: SQLiteDatabase)
-        +onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int)
-        +getReadableDatabase(): SQLiteDatabase
-        +getWritableDatabase(): SQLiteDatabase
+    class SupabaseClient {
+        -API_URL: String
+        -API_KEY: String
+        +from(tabla: String): QueryBuilder
+        +rpc(funcion: String, parametros: Map<String, Any>): Response
+        +auth: GotrueClient
     }
     LoginActivity --> AuthController
     AuthController --> AuthService : usa
     AuthService --> UsuarioDAO : usa
-    UsuarioDAO --> DatabaseHelper : usa
+    UsuarioDAO --> SupabaseClient : usa
 ```
 
 ## CU6: Cierre de Sesión
@@ -162,6 +164,7 @@ classDiagram
         +validarUbicacionEnRango(ubicacionActual: Location, ubicacionClase: Location, radioPermitido: Float): boolean
     }
     class AsistenciaDAO {
+        -supabase: SupabaseClient
         +buscarListaPorCodigo(codigo: String): ListaAsistencia?
         +guardarDetalleLista(detalle: DetalleLista): Long
         +actualizarContadorAsistencia(idLista: Long): void
@@ -206,8 +209,9 @@ classDiagram
         +actualizarUsuario(idUsuario: Long, nuevosDatos: Map~String, Any~): boolean
     }
     class UsuarioDAO {
+        -supabase: SupabaseClient
         +buscarUsuarioPorId(id: Long): Usuario?
-        +actualizarUsuario(id: Long, nuevosDatos: ContentValues): Int
+        +actualizarUsuario(id: Long, nuevosDatos: Map<String, Any>): Int
     }
     PerfilActivity --> PerfilController
     PerfilController --> PerfilService : usa
@@ -291,6 +295,7 @@ classDiagram
         +filtrarPorMateria(historial: List~HistorialItem~, idMateria: Long): List~HistorialItem~
     }
     class AsistenciaDAO {
+        -supabase: SupabaseClient
         +obtenerDetallesPorEstudiante(idEstudiante: Long): List~DetalleLista~
         +obtenerListasAsistencia(idsListas: List~Long~): List~ListaAsistencia~
         +obtenerGrupos(idsGrupos: List~Long~): List~Grupo~
@@ -343,6 +348,7 @@ classDiagram
         -encriptarDatos(datos: String): String
     }
     class AsistenciaDAO {
+        -supabase: SupabaseClient
         +obtenerGruposPorDocente(idDocente: Long): List~Grupo~
         +insertarListaAsistencia(nuevaLista: ListaAsistencia): Long
     }
@@ -423,6 +429,7 @@ classDiagram
         +calcularPorcentajeAsistencia(presentes: Int, total: Int): Float
     }
     class AsistenciaDAO {
+        -supabase: SupabaseClient
         +buscarDetallesPorLista(idLista: Long): List~DetalleLista~
         +obtenerEstudiantesPorGrupo(idGrupo: Long): List~Estudiante~
         +obtenerListaAsistencia(idLista: Long): ListaAsistencia?
@@ -466,6 +473,7 @@ classDiagram
         +obtenerMateriasPorDocente(idDocente: Long): List~Materia~
     }
     class AsistenciaDAO {
+        -supabase: SupabaseClient
         +obtenerGruposPorDocente(idDocente: Long): List~Grupo~
         +obtenerListasPorGrupos(idsGrupos: List~Long~, filtros: Map~String, Any~): List~ListaAsistencia~
         +obtenerDetallesPorLista(idLista: Long): List~DetalleLista~

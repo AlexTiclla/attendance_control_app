@@ -49,7 +49,7 @@ El sistema utiliza una base de datos Supabase nube con las siguientes entidades:
 - **Actores**: Docente, Estudiante
 - **Descripción**: Permite a usuarios autenticarse en el sistema
 - **Flujo principal**:
-  1. Usuario ingresa credenciales (correo/registro y contraseña)
+  1. Usuario ingresa credenciales (codigo_docente/registro y contraseña)
   2. Sistema valida credenciales
   3. Sistema redirige al usuario a su panel correspondiente
 
@@ -147,7 +147,7 @@ El sistema utiliza una base de datos Supabase nube con las siguientes entidades:
 - RF1: Autenticación segura de usuarios
 - RF2: Generación de códigos QR con información encriptada
 - RF3: Validación de geolocalización para registro de asistencia
-- RF4: Almacenamiento local y sincronización con servidor
+- RF4: Sincronización con base de datos Supabase en la nube
 - RF5: Gestión de perfiles de usuario
 - RF6: Visualización de estadísticas de asistencia
 - RF7: Exportación de datos de asistencia
@@ -156,7 +156,7 @@ El sistema utiliza una base de datos Supabase nube con las siguientes entidades:
 
 - RNF1: Interfaz intuitiva y responsive
 - RNF2: Tiempo de respuesta menor a 2 segundos
-- RNF3: Funcionamiento offline con sincronización posterior
+- RNF3: Manejo de estados de conectividad y sincronización con Supabase
 - RNF4: Seguridad en almacenamiento de credenciales
 - RNF5: Bajo consumo de batería
 - RNF6: Compatibilidad con Android 8.0+
@@ -168,7 +168,7 @@ El sistema utiliza una base de datos Supabase nube con las siguientes entidades:
 - **Base de datos nube**: Supabase (postgres)
 - **Generación/Lectura QR**: ZXing (biblioteca)
 - **Geolocalización**: Google Maps API
-- **Persistencia**: SharedPreferences, Supabase
+- **Persistencia**: SharedPreferences (datos de sesión), Supabase (datos principales)
 - **Networking**: HttpURLConnection o bibliotecas como OkHttp (sin frameworks)
 - **UI**: Componentes nativos de Android y bibliotecas de UI
 
