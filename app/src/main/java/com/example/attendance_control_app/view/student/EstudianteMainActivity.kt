@@ -5,9 +5,14 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AlertDialog
 import com.example.attendance_control_app.R
-import com.example.attendance_control_app.controller.AuthController
+import com.example.attendance_control_app.controller.EstudianteController
+import com.example.attendance_control_app.controller.GeolocalizacionController
 import com.example.attendance_control_app.view.auth.LoginActivity
+import android.widget.Button
+import com.example.attendance_control_app.view.common.PerfilActivity
+import com.example.attendance_control_app.util.PermisosHelper
 
 /**
  * Actividad principal para estudiantes
@@ -15,23 +20,25 @@ import com.example.attendance_control_app.view.auth.LoginActivity
  */
 class EstudianteMainActivity : AppCompatActivity() {
     
-    private lateinit var authController: AuthController
+    private lateinit var estudianteController: EstudianteController
+    private lateinit var geolocalizacionController: GeolocalizacionController
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_estudiante_main)
         
-        // Inicializar controlador
-        authController = AuthController(this)
+        // Inicializar controladores
+        estudianteController = EstudianteController(this)
+        geolocalizacionController = GeolocalizacionController(this)
         
         // Verificar sesión
-        if (!authController.estaLogueado() || !authController.validarSesionActual()) {
+        if (!estudianteController.estaLogueado() || !estudianteController.validarSesionActual()) {
             redirigirAlLogin()
             return
         }
         
         // Verificar que sea estudiante
-        if (authController.obtenerTipoUsuarioActual() != "ESTUDIANTE") {
+        if (estudianteController.obtenerTipoUsuarioActual() != "ESTUDIANTE") {
             Log.e("EstudianteMainActivity", "Usuario no es estudiante")
             Toast.makeText(this, "Acceso no autorizado", Toast.LENGTH_SHORT).show()
             cerrarSesionYRedirigir()
@@ -58,16 +65,105 @@ class EstudianteMainActivity : AppCompatActivity() {
         // TODO: Implementar configuración de la interfaz
         Log.d("EstudianteMainActivity", "Configurando interfaz para estudiante")
         
-        val nombreUsuario = authController.obtenerNombreUsuarioActual()
+        val nombreUsuario = estudianteController.obtenerNombreUsuarioActual()
         Toast.makeText(this, "¡Bienvenido $nombreUsuario!", Toast.LENGTH_SHORT).show()
+
+        findViewById<Button>(R.id.btnPerfil).setOnClickListener {
+            startActivity(Intent(this, PerfilActivity::class.java))
+        }
+        
+        findViewById<Button>(R.id.btnCerrarSesion).setOnClickListener {
+            cerrarSesionYRedirigir()
+        }
+        
+        // Botón para registrar asistencia
+        findViewById<Button>(R.id.button2).setOnClickListener {
+            if (geolocalizacionController.verificarPermisos()) {
+                abrirPantallaRegistroAsistencia()
+            } else {
+                mostrarDialogoPermisos()
+            }
+        }
+        
+        // Botón para historial de asistencias
+        findViewById<Button>(R.id.button).setOnClickListener {
+            abrirHistorialAsistencias()
+        }
     }
     
     /**
      * Verifica los permisos de geolocalización requeridos
      */
     private fun verificarPermisos() {
-        // TODO: Implementar verificación de permisos de geolocalización (CU1)
         Log.d("EstudianteMainActivity", "Verificando permisos de geolocalización")
+        
+        if (!geolocalizacionController.verificarPermisos()) {
+            mostrarDialogoPermisos()
+        }
+    }
+    
+    /**
+     * Muestra diálogo explicando la necesidad de permisos de ubicación
+     */
+    private fun mostrarDialogoPermisos() {
+        AlertDialog.Builder(this)
+            .setTitle("Permisos Requeridos")
+            .setMessage("Esta aplicación necesita acceso a tu ubicación para verificar que estés en el aula al registrar asistencia.")
+            .setPositiveButton("Conceder Permisos") { _, _ ->
+                geolocalizacionController.solicitarPermisos()
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+                Toast.makeText(this, "Los permisos de ubicación son obligatorios para registrar asistencia", Toast.LENGTH_LONG).show()
+            }
+            .setCancelable(false)
+            .show()
+    }
+    
+    /**
+     * Abre la pantalla de registro de asistencia
+     */
+    private fun abrirPantallaRegistroAsistencia() {
+        // Usar el layout existente que tiene los botones QR y Código
+        val intent = Intent(this, SeleccionarTipoRegistroActivity::class.java)
+        startActivity(intent)
+    }
+    
+    /**
+     * Abre la pantalla de historial de asistencias
+     */
+    private fun abrirHistorialAsistencias() {
+        val intent = Intent(this, HistorialEstudianteActivity::class.java)
+        startActivity(intent)
+    }
+    
+    /**
+     * Maneja el resultado de solicitudes de permisos
+     */
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        
+        when (requestCode) {
+            PermisosHelper.REQUEST_CODE_LOCATION -> {
+                if (geolocalizacionController.manejarResultadoPermisos(grantResults)) {
+                    Toast.makeText(this, "Permisos de ubicación concedidos", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, "Los permisos de ubicación son obligatorios para registrar asistencia", Toast.LENGTH_LONG).show()
+                }
+            }
+            PermisosHelper.REQUEST_CODE_CAMERA -> {
+                val resultado = PermisosHelper.manejarResultadoPermisos(requestCode, permissions, grantResults)
+                if (resultado.todosOtorgados) {
+                    Toast.makeText(this, "Permisos de cámara concedidos", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, "Los permisos de cámara son necesarios para escanear códigos QR", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
     }
     
     /**
@@ -85,7 +181,7 @@ class EstudianteMainActivity : AppCompatActivity() {
      * Cierra sesión y redirige al login
      */
     private fun cerrarSesionYRedirigir() {
-        authController.cerrarSesion()
+        estudianteController.cerrarSesion()
         redirigirAlLogin()
     }
     

@@ -4,6 +4,21 @@
 <!--    Aqui colocamos las dependencias que va a tener la app-->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    
+    <!-- Permisos para geolocalización -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    
+    <!-- Permisos para cámara (escaneo QR) -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    
+    <!-- Características requeridas -->
+    <uses-feature 
+        android:name="android.hardware.camera" 
+        android:required="true" />
+    <uses-feature 
+        android:name="android.hardware.location" 
+        android:required="true" />
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -39,6 +54,32 @@
         <activity
             android:name=".view.teacher.DocenteMainActivity"
             android:exported="false" />
+            
+        <!-- Actividad de gestión de perfil -->
+        <activity
+            android:name=".view.common.PerfilActivity"
+            android:exported="false" />
+            
+        <!-- Actividades de estudiante -->
+        <activity
+            android:name=".view.student.SeleccionarTipoRegistroActivity"
+            android:exported="false"
+            android:parentActivityName=".view.student.EstudianteMainActivity" />
+            
+        <activity
+            android:name=".view.student.RegistroManualActivity"
+            android:exported="false"
+            android:parentActivityName=".view.student.SeleccionarTipoRegistroActivity" />
+            
+        <activity
+            android:name=".view.student.ScanQRActivity"
+            android:exported="false"
+            android:parentActivityName=".view.student.SeleccionarTipoRegistroActivity" />
+            
+        <activity
+            android:name=".view.student.HistorialEstudianteActivity"
+            android:exported="false"
+            android:parentActivityName=".view.student.EstudianteMainActivity" />
             
     </application>
 

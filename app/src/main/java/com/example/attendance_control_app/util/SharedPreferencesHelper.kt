@@ -239,6 +239,21 @@ class SharedPreferencesHelper(context: Context) {
     }
     
     /**
+     * Actualiza el nombre del usuario en la sesión actual
+     * @param nuevoNombre El nuevo nombre completo del usuario
+     */
+    fun actualizarNombreUsuario(nuevoNombre: String) {
+        try {
+            sharedPreferences.edit()
+                .putString(KEY_USER_NAME, nuevoNombre)
+                .apply()
+            Log.d("SharedPrefsHelper", "Nombre de usuario actualizado: $nuevoNombre")
+        } catch (e: Exception) {
+            Log.e("SharedPrefsHelper", "Error al actualizar nombre de usuario: ${e.message}")
+        }
+    }
+    
+    /**
      * Cierra la sesión eliminando todos los datos de sesión
      */
     fun cerrarSesion() {

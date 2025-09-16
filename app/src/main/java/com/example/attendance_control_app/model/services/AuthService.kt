@@ -1,10 +1,11 @@
 package com.example.attendance_control_app.model.services
 
 import android.util.Log
-import com.example.attendance_control_app.model.ResultadoAutenticacion
-import com.example.attendance_control_app.model.Sesion
-import com.example.attendance_control_app.model.Usuario
+import com.example.attendance_control_app.model.dto.ResultadoAutenticacion
+import com.example.attendance_control_app.model.dto.Sesion
+import com.example.attendance_control_app.model.entities.Usuario
 import com.example.attendance_control_app.model.data.UsuarioDAO
+import com.example.attendance_control_app.util.SharedPreferencesHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.security.MessageDigest
@@ -18,6 +19,15 @@ import java.util.*
 class AuthService {
     
     private val usuarioDAO = UsuarioDAO()
+    private lateinit var sharedPreferencesHelper: SharedPreferencesHelper
+    
+    /**
+     * Inicializa el servicio con el helper de SharedPreferences
+     * Este método debe ser llamado desde el controlador
+     */
+    fun inicializar(sharedPreferencesHelper: SharedPreferencesHelper) {
+        this.sharedPreferencesHelper = sharedPreferencesHelper
+    }
     
     /**
      * Autentica un usuario en el sistema
@@ -124,16 +134,122 @@ class AuthService {
     }
     
     /**
+     * Guarda la sesión en SharedPreferences
+     * @param sesion La sesión a guardar
+     * @param recordarUsuario Si debe recordar al usuario
+     * @param usuario El nombre de usuario original
+     */
+    fun guardarSesion(sesion: Sesion, recordarUsuario: Boolean, usuario: String) {
+        if (::sharedPreferencesHelper.isInitialized) {
+            sharedPreferencesHelper.guardarSesion(
+                sesion.idUsuario,
+                usuario,
+                sesion.tipoUsuario,
+                sesion.idTipoUsuario,
+                sesion.fechaInicio
+            )
+            sharedPreferencesHelper.guardarRecordarUsuario(recordarUsuario, usuario)
+        }
+    }
+    
+    /**
      * Invalida la sesión actual del usuario
      * @return true si la operación fue exitosa
      */
     fun invalidarSesion(): Boolean {
         return try {
+            if (::sharedPreferencesHelper.isInitialized) {
+                sharedPreferencesHelper.cerrarSesion()
+            }
             Log.d("AuthService", "Sesión invalidada exitosamente")
             true
         } catch (e: Exception) {
             Log.e("AuthService", "Error al invalidar sesión: ${e.message}")
             false
+        }
+    }
+    
+    /**
+     * Verifica si hay una sesión activa
+     * @return true si el usuario está logueado
+     */
+    fun estaLogueado(): Boolean {
+        return if (::sharedPreferencesHelper.isInitialized) {
+            sharedPreferencesHelper.estaLogueado()
+        } else {
+            false
+        }
+    }
+    
+    /**
+     * Obtiene el tipo de usuario de la sesión actual
+     * @return Tipo de usuario o null
+     */
+    fun obtenerTipoUsuario(): String? {
+        return if (::sharedPreferencesHelper.isInitialized) {
+            sharedPreferencesHelper.obtenerTipoUsuario()
+        } else {
+            null
+        }
+    }
+    
+    /**
+     * Obtiene el ID del usuario de la sesión actual
+     * @return ID del usuario
+     */
+    fun obtenerUsuarioId(): Long {
+        return if (::sharedPreferencesHelper.isInitialized) {
+            sharedPreferencesHelper.obtenerUsuarioId()
+        } else {
+            -1L
+        }
+    }
+    
+    /**
+     * Obtiene el ID específico del tipo de usuario
+     * @return ID del tipo de usuario
+     */
+    fun obtenerIdTipoUsuario(): Long {
+        return if (::sharedPreferencesHelper.isInitialized) {
+            sharedPreferencesHelper.obtenerIdTipoUsuario()
+        } else {
+            -1L
+        }
+    }
+    
+    /**
+     * Obtiene el nombre del usuario actual
+     * @return Nombre del usuario
+     */
+    fun obtenerNombreUsuario(): String? {
+        return if (::sharedPreferencesHelper.isInitialized) {
+            sharedPreferencesHelper.obtenerNombreUsuario()
+        } else {
+            null
+        }
+    }
+    
+    /**
+     * Verifica si debe recordar al usuario
+     * @return true si debe recordar
+     */
+    fun debeRecordarUsuario(): Boolean {
+        return if (::sharedPreferencesHelper.isInitialized) {
+            sharedPreferencesHelper.debeRecordarUsuario()
+        } else {
+            false
+        }
+    }
+    
+    /**
+     * Obtiene el último usuario guardado
+     * @return último usuario o null
+     */
+    fun obtenerUltimoUsuario(): String? {
+        return if (::sharedPreferencesHelper.isInitialized) {
+            sharedPreferencesHelper.obtenerUltimoUsuario()
+        } else {
+            null
         }
     }
     

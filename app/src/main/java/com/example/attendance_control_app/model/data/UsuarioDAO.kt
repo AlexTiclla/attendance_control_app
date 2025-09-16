@@ -1,18 +1,21 @@
 package com.example.attendance_control_app.model.data
 
 import android.util.Log
-import com.example.attendance_control_app.model.Usuario
-import com.example.attendance_control_app.model.Estudiante
-import com.example.attendance_control_app.model.Docente
+import com.example.attendance_control_app.model.entities.Usuario
+import com.example.attendance_control_app.model.entities.Estudiante
+import com.example.attendance_control_app.model.entities.Docente
 import com.example.attendance_control_app.network.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import io.github.jan.supabase.postgrest.query.FilterOperator
+
 
 /**
  * DAO para el manejo de datos de usuarios en Supabase
  * Implementa las operaciones de acceso a datos siguiendo el patrón MVC
  */
+
 class UsuarioDAO {
     
     private val supabase = SupabaseClient.client
@@ -140,17 +143,27 @@ class UsuarioDAO {
     /**
      * Actualiza los datos de un usuario
      * @param id El ID del usuario a actualizar
-     * @param nuevosDatos Mapa con los nuevos datos del usuario
+     * @param nuevosDatos Mapa con los nuevos datos del usuario (solo valores serializables)
      * @return Número de filas afectadas
      */
-    suspend fun actualizarUsuario(id: Long, nuevosDatos: Map<String, Any>): Int {
+    suspend fun actualizarUsuario(id: Long, nuevosDatos: Map<String, String?>): Int {
         return withContext(Dispatchers.IO) {
             try {
-                // Usar update sin filtros complejos
-                supabase.postgrest["usuario"]
-                    .update(nuevosDatos)
+                // Filtrar valores nulos y vacíos para evitar problemas de serialización
+                val datosFiltrados = nuevosDatos.filterValues { it != null && it.isNotBlank() }
                 
-                Log.d("UsuarioDAO", "Usuario $id actualizado exitosamente")
+                if (datosFiltrados.isEmpty()) {
+                    Log.w("UsuarioDAO", "No hay datos válidos para actualizar")
+                    return@withContext 0
+                }
+                
+                // Usar update con filtro WHERE por ID
+                supabase.postgrest["usuario"]
+                .update(datosFiltrados) {
+                    filter(column = "id", operator = FilterOperator.EQ, value = id)
+                }
+                
+                Log.d("UsuarioDAO", "Usuario $id actualizado exitosamente con datos: $datosFiltrados")
                 1 // Supabase no retorna el número de filas afectadas directamente
             } catch (e: Exception) {
                 Log.e("UsuarioDAO", "Error al actualizar usuario: ${e.message}")

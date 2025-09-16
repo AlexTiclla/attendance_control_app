@@ -1,21 +1,31 @@
 package com.example.attendance_control_app.controller
 
-import android.content.Context
 import android.util.Log
-import com.example.attendance_control_app.model.ResultadoAutenticacion
+import com.example.attendance_control_app.model.dto.ResultadoAutenticacion
 import com.example.attendance_control_app.model.services.AuthService
 import com.example.attendance_control_app.util.SharedPreferencesHelper
+import com.example.attendance_control_app.view.auth.LoginActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
  * Controlador de autenticación que actúa como intermediario entre la vista y el modelo
  * Maneja la lógica de login, logout y gestión de sesiones siguiendo el patrón MVC
+ * 
+ * Según el patrón MVC:
+ * - Tiene una instancia de la vista (LoginActivity)
+ * - Tiene una instancia del modelo (AuthService)
  */
-class AuthController(context: Context) {
+class AuthController(private val vista: LoginActivity) {
     
+    // Instancia del modelo (servicio de autenticación)
     private val authService = AuthService()
-    private val sharedPreferencesHelper = SharedPreferencesHelper(context)
+    private val sharedPreferencesHelper = SharedPreferencesHelper(vista)
+    
+    init {
+        // Inicializar el servicio con el helper de SharedPreferences
+        authService.inicializar(sharedPreferencesHelper)
+    }
     
     /**
      * Valida el login de un usuario
@@ -31,35 +41,48 @@ class AuthController(context: Context) {
                 
                 // Validar formato de entrada
                 if (!validarCamposLogin(usuario, password)) {
-                    return@withContext ResultadoAutenticacion(
+                    val resultado = ResultadoAutenticacion(
                         exitoso = false,
                         usuario = null,
                         tipoUsuario = null,
                         idTipoUsuario = null,
                         mensaje = "Usuario y contraseña son requeridos"
                     )
+                    // Informar a la vista del error
+                    vista.runOnUiThread {
+                        vista.mostrarError(resultado.mensaje ?: "Error de validación")
+                    }
+                    return@withContext resultado
                 }
                 
                 // Validar formato del usuario
                 if (!authService.validarFormatoUsuario(usuario)) {
-                    return@withContext ResultadoAutenticacion(
+                    val resultado = ResultadoAutenticacion(
                         exitoso = false,
                         usuario = null,
                         tipoUsuario = null,
                         idTipoUsuario = null,
                         mensaje = "Formato de usuario inválido"
                     )
+                    vista.runOnUiThread {
+                        vista.mostrarError(resultado.mensaje ?: "Error de formato")
+                    }
+                    return@withContext resultado
                 }
                 
                 // Validar formato de la contraseña
                 if (!authService.validarFormatoPassword(password)) {
-                    return@withContext ResultadoAutenticacion(
+                    val resultado = ResultadoAutenticacion(
                         exitoso = false,
                         usuario = null,
                         tipoUsuario = null,
                         idTipoUsuario = null,
                         mensaje = "La contraseña debe tener al menos 4 caracteres"
                     )
+                    vista.runOnUiThread {
+                        vista.mostrarError(resultado.mensaje ?: "Error de formato de contraseña")
+                    }
+                    return@withContext resultado
                 }
                 
                 // Realizar autenticación
@@ -76,26 +99,32 @@ class AuthController(context: Context) {
                         resultado.idTipoUsuario
                     )
                     
-                    // Guardar sesión en SharedPreferences
-                    sharedPreferencesHelper.guardarSesion(
-                        sesion.idUsuario,
-                        usuario, // Guardamos el username original para el login
-                        sesion.tipoUsuario,
-                        sesion.idTipoUsuario,
-                        sesion.fechaInicio
-                    )
-                    
-                    // Guardar preferencia de recordar usuario si está marcada
-                    sharedPreferencesHelper.guardarRecordarUsuario(recordarUsuario, usuario)
+                    // Guardar sesión usando el servicio
+                    authService.guardarSesion(sesion, recordarUsuario, usuario)
                     
                     Log.i("AuthController", "Login exitoso para ${resultado.tipoUsuario}: $usuario")
+                    
+                    // Informar a la vista del éxito
+                    vista.runOnUiThread {
+                        vista.mostrarExito("¡Bienvenido!")
+                        vista.redirigirSegunTipoUsuario(resultado.tipoUsuario)
+                    }
+                } else {
+                    // Informar a la vista del error
+                    vista.runOnUiThread {
+                        vista.mostrarError(resultado.mensaje ?: "Error en la autenticación")
+                    }
                 }
                 
                 resultado
                 
             } catch (e: Exception) {
                 Log.e("AuthController", "Error en validarLogin: ${e.message}", e)
-                manejarErrorAutenticacion(e)
+                val resultado = manejarErrorAutenticacion(e)
+                vista.runOnUiThread {
+                    vista.mostrarError(resultado.mensaje ?: "Error interno")
+                }
+                resultado
             }
         }
     }
@@ -110,9 +139,6 @@ class AuthController(context: Context) {
             
             // Invalidar sesión en el servicio
             val invalidacionExitosa = authService.invalidarSesion()
-            
-            // Limpiar datos de sesión local
-            sharedPreferencesHelper.cerrarSesion()
             
             Log.i("AuthController", "Sesión cerrada exitosamente")
             invalidacionExitosa
@@ -129,7 +155,7 @@ class AuthController(context: Context) {
      */
     fun estaLogueado(): Boolean {
         return try {
-            sharedPreferencesHelper.estaLogueado()
+            authService.estaLogueado()
         } catch (e: Exception) {
             Log.e("AuthController", "Error al verificar sesión: ${e.message}")
             false
@@ -143,7 +169,7 @@ class AuthController(context: Context) {
     fun obtenerTipoUsuarioActual(): String? {
         return try {
             if (estaLogueado()) {
-                sharedPreferencesHelper.obtenerTipoUsuario()
+                authService.obtenerTipoUsuario()
             } else {
                 null
             }
@@ -160,7 +186,7 @@ class AuthController(context: Context) {
     fun obtenerIdUsuarioActual(): Long {
         return try {
             if (estaLogueado()) {
-                sharedPreferencesHelper.obtenerUsuarioId()
+                authService.obtenerUsuarioId()
             } else {
                 -1L
             }
@@ -177,7 +203,7 @@ class AuthController(context: Context) {
     fun obtenerIdTipoUsuarioActual(): Long {
         return try {
             if (estaLogueado()) {
-                sharedPreferencesHelper.obtenerIdTipoUsuario()
+                authService.obtenerIdTipoUsuario()
             } else {
                 -1L
             }
@@ -194,7 +220,7 @@ class AuthController(context: Context) {
     fun obtenerNombreUsuarioActual(): String? {
         return try {
             if (estaLogueado()) {
-                sharedPreferencesHelper.obtenerNombreUsuario()
+                authService.obtenerNombreUsuario()
             } else {
                 null
             }
@@ -209,7 +235,7 @@ class AuthController(context: Context) {
      * @return true si debe mostrar el último usuario guardado
      */
     fun debeRecordarUsuario(): Boolean {
-        return sharedPreferencesHelper.debeRecordarUsuario()
+        return authService.debeRecordarUsuario()
     }
     
     /**
@@ -218,7 +244,7 @@ class AuthController(context: Context) {
      */
     fun obtenerUltimoUsuario(): String? {
         return if (debeRecordarUsuario()) {
-            sharedPreferencesHelper.obtenerUltimoUsuario()
+            authService.obtenerUltimoUsuario()
         } else {
             null
         }

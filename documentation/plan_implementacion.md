@@ -34,25 +34,28 @@ Este documento describe el plan de implementación para el desarrollo del Sistem
 
 ### Fase 2: Autenticación y Gestión de Usuarios (15-19 de septiembre)
 
+#### Estado actual: Completado (100%)
+
 #### Actividades
-1. **Implementación de autenticación**
-   - Desarrollar LoginActivity y flujos de autenticación
-   - Implementar AuthController y AuthService
-   - Configurar almacenamiento seguro de tokens
+1. **Implementación de autenticación** ✓
+   - Desarrollar LoginActivity y flujos de autenticación ✓
+   - Implementar AuthController y AuthService ✓
+   - Configurar almacenamiento seguro de tokens ✓
 
-2. **Gestión de perfiles**
-   - Desarrollar PerfilActivity para actualización de información
-   - Implementar PerfilController y PerfilService
-   - Crear flujos de actualización de datos en Supabase
+2. **Gestión de perfiles** ✓
+   - Desarrollar PerfilActivity para actualización de información ✓
+   - Implementar PerfilController y PerfilService ✓
+   - Crear flujos de actualización de datos en Supabase ✓
 
-3. **Cierre de sesión**
-   - Implementar funcionalidad de cierre de sesión
-   - Gestionar limpieza de datos locales
+3. **Cierre de sesión** ✓
+   - Implementar funcionalidad de cierre de sesión ✓
+   - Gestionar limpieza de datos locales ✓
+   - Implementar en controladores específicos (EstudianteController, DocenteController) ✓
 
 #### Entregables
-- Sistema de autenticación completo
-- Gestión de perfiles de usuario
-- Flujo de cierre de sesión
+- Sistema de autenticación completo ✓
+- Gestión de perfiles de usuario ✓
+- Flujo de cierre de sesión ✓
 
 ### Fase 3: Funcionalidades para Estudiantes (19-21 de septiembre)
 

@@ -190,10 +190,21 @@ class LoginActivity : AppCompatActivity() {
      * Muestra un mensaje de error al usuario
      * @param mensaje El mensaje de error a mostrar
      */
-    private fun mostrarError(mensaje: String) {
+    fun mostrarError(mensaje: String) {
         runOnUiThread {
             Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show()
             Log.e("LoginActivity", "Error mostrado al usuario: $mensaje")
+        }
+    }
+    
+    /**
+     * Muestra un mensaje de éxito al usuario
+     * @param mensaje El mensaje de éxito a mostrar
+     */
+    fun mostrarExito(mensaje: String) {
+        runOnUiThread {
+            Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show()
+            Log.i("LoginActivity", "Éxito mostrado al usuario: $mensaje")
         }
     }
     
@@ -216,7 +227,7 @@ class LoginActivity : AppCompatActivity() {
      * Redirige al usuario a la actividad correspondiente según su tipo
      * @param tipoUsuario El tipo de usuario ("ESTUDIANTE" o "DOCENTE")
      */
-    private fun redirigirSegunTipoUsuario(tipoUsuario: String?) {
+    fun redirigirSegunTipoUsuario(tipoUsuario: String?) {
         val intent = when (tipoUsuario) {
             "ESTUDIANTE" -> {
                 Log.d("LoginActivity", "Redirigiendo a EstudianteMainActivity")

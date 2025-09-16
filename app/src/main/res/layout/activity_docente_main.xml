@@ -33,5 +33,29 @@
         app:layout_constraintTop_toBottomOf="@id/lblTitulo" />
 
     <!-- Aquí se agregarán los componentes específicos del docente en fases futuras -->
+<Button
+    android:id="@+id/btnPerfil"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="32dp"
+    android:layout_marginStart="32dp"
+    android:layout_marginEnd="32dp"
+    android:text="Gestionar Perfil"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toBottomOf="@id/lblMensaje" />
+
+<Button
+    android:id="@+id/btnCerrarSesion"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="16dp"
+    android:layout_marginStart="32dp"
+    android:layout_marginEnd="32dp"
+    android:text="Cerrar Sesión"
+    style="@style/Widget.Material3.Button.OutlinedButton"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toBottomOf="@id/btnPerfil" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

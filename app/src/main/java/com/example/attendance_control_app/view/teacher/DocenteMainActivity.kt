@@ -6,8 +6,10 @@ import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.attendance_control_app.R
-import com.example.attendance_control_app.controller.AuthController
+import com.example.attendance_control_app.controller.DocenteController
 import com.example.attendance_control_app.view.auth.LoginActivity
+import android.widget.Button
+import com.example.attendance_control_app.view.common.PerfilActivity
 
 /**
  * Actividad principal para docentes
@@ -15,23 +17,23 @@ import com.example.attendance_control_app.view.auth.LoginActivity
  */
 class DocenteMainActivity : AppCompatActivity() {
     
-    private lateinit var authController: AuthController
+    private lateinit var docenteController: DocenteController
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_docente_main)
         
         // Inicializar controlador
-        authController = AuthController(this)
+        docenteController = DocenteController(this)
         
         // Verificar sesión
-        if (!authController.estaLogueado() || !authController.validarSesionActual()) {
+        if (!docenteController.estaLogueado() || !docenteController.validarSesionActual()) {
             redirigirAlLogin()
             return
         }
         
         // Verificar que sea docente
-        if (authController.obtenerTipoUsuarioActual() != "DOCENTE") {
+        if (docenteController.obtenerTipoUsuarioActual() != "DOCENTE") {
             Log.e("DocenteMainActivity", "Usuario no es docente")
             Toast.makeText(this, "Acceso no autorizado", Toast.LENGTH_SHORT).show()
             cerrarSesionYRedirigir()
@@ -56,8 +58,15 @@ class DocenteMainActivity : AppCompatActivity() {
         // TODO: Implementar configuración de la interfaz
         Log.d("DocenteMainActivity", "Configurando interfaz para docente")
         
-        val nombreUsuario = authController.obtenerNombreUsuarioActual()
+        val nombreUsuario = docenteController.obtenerNombreUsuarioActual()
         Toast.makeText(this, "¡Bienvenido $nombreUsuario!", Toast.LENGTH_SHORT).show()
+
+        findViewById<Button>(R.id.btnPerfil).setOnClickListener {
+            startActivity(Intent(this, PerfilActivity::class.java))
+        }
+        findViewById<Button>(R.id.btnCerrarSesion).setOnClickListener {
+            cerrarSesionYRedirigir()
+        }
     }
     
     /**
@@ -75,7 +84,7 @@ class DocenteMainActivity : AppCompatActivity() {
      * Cierra sesión y redirige al login
      */
     private fun cerrarSesionYRedirigir() {
-        authController.cerrarSesion()
+        docenteController.cerrarSesion()
         redirigirAlLogin()
     }
     

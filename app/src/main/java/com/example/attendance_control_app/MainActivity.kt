@@ -4,7 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
-import com.example.attendance_control_app.controller.AuthController
+import com.example.attendance_control_app.controller.MainController
 import com.example.attendance_control_app.view.auth.LoginActivity
 import com.example.attendance_control_app.view.student.EstudianteMainActivity
 import com.example.attendance_control_app.view.teacher.DocenteMainActivity
@@ -15,15 +15,15 @@ import com.example.attendance_control_app.view.teacher.DocenteMainActivity
  */
 class MainActivity : AppCompatActivity() {
     
-    private lateinit var authController: AuthController
+    private lateinit var mainController: MainController
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
         Log.d("MainActivity", "Iniciando MainActivity")
         
-        // Inicializar controlador de autenticación
-        authController = AuthController(this)
+        // Inicializar controlador principal
+        mainController = MainController(this)
         
         // Verificar el estado de la sesión y redirigir apropiadamente
         redirigirSegunEstadoSesion()
@@ -34,9 +34,9 @@ class MainActivity : AppCompatActivity() {
      */
     private fun redirigirSegunEstadoSesion() {
         try {
-            if (authController.estaLogueado() && authController.validarSesionActual()) {
+            if (mainController.estaLogueado() && mainController.validarSesionActual()) {
                 // Usuario ya está logueado, redirigir según tipo
-                val tipoUsuario = authController.obtenerTipoUsuarioActual()
+                val tipoUsuario = mainController.obtenerTipoUsuarioActual()
                 Log.d("MainActivity", "Usuario ya logueado como: $tipoUsuario")
                 
                 val intent = when (tipoUsuario) {
@@ -45,7 +45,7 @@ class MainActivity : AppCompatActivity() {
                     else -> {
                         Log.w("MainActivity", "Tipo de usuario no reconocido: $tipoUsuario")
                         // Si el tipo no es reconocido, cerrar sesión y ir al login
-                        authController.cerrarSesion()
+                        mainController.cerrarSesion()
                         Intent(this, LoginActivity::class.java)
                     }
                 }

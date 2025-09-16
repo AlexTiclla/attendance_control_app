@@ -1,0 +1,291 @@
+package com.example.attendance_control_app.controller
+
+import android.app.Activity
+import android.location.Location
+import android.util.Log
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.example.attendance_control_app.model.services.AsistenciaService
+import com.example.attendance_control_app.model.services.GeolocalizacionService
+import com.example.attendance_control_app.model.data.AsistenciaDAOFuncional
+import com.example.attendance_control_app.util.SupabaseHelper
+import com.example.attendance_control_app.util.SharedPreferencesHelper
+
+/**
+ * Controlador para manejar funcionalidades de asistencia
+ * Implementa el patrón MVC coordinando entre vista y servicios
+ */
+class AsistenciaController(private val activity: Activity) {
+    
+    companion object {
+        private const val TAG = "AsistenciaController"
+    }
+    
+    private val asistenciaService: AsistenciaService
+    private val geolocalizacionService: GeolocalizacionService
+    private val sharedPreferencesHelper: SharedPreferencesHelper
+    
+    init {
+        // Inicializar servicios
+        val asistenciaDAO = AsistenciaDAOFuncional()
+        asistenciaService = AsistenciaService(asistenciaDAO)
+        geolocalizacionService = GeolocalizacionService(activity)
+        sharedPreferencesHelper = SharedPreferencesHelper(activity)
+    }
+    
+    /**
+     * Registra asistencia usando código manual
+     */
+    fun registrarAsistenciaManual(
+        codigo: String,
+        onResult: (ResultadoAsistencia) -> Unit
+    ) {
+        if (activity is androidx.lifecycle.LifecycleOwner) {
+            activity.lifecycleScope.launch {
+                try {
+                    Log.d(TAG, "Iniciando registro manual con código: $codigo")
+                    
+                    // Validar formato del código
+                    if (!validarCodigoFormato(codigo)) {
+                        onResult(ResultadoAsistencia(
+                            exitoso = false,
+                            mensaje = "Formato de código inválido"
+                        ))
+                        return@launch
+                    }
+                    
+                    // Obtener estudiante actual
+                    val usuarioId = sharedPreferencesHelper.obtenerUsuarioId()
+                    if (usuarioId == -1L) {
+                        onResult(ResultadoAsistencia(
+                            exitoso = false,
+                            mensaje = "No se pudo identificar al usuario"
+                        ))
+                        return@launch
+                    }
+                    
+                    val estudiante = asistenciaService.buscarEstudiantePorUsuarioId(usuarioId)
+                    if (estudiante == null) {
+                        onResult(ResultadoAsistencia(
+                            exitoso = false,
+                            mensaje = "No se encontró información del estudiante"
+                        ))
+                        return@launch
+                    }
+                    
+                    // Validar código y obtener lista
+                    val lista = asistenciaService.validarCodigo(codigo)
+                    if (lista == null) {
+                        onResult(ResultadoAsistencia(
+                            exitoso = false,
+                            mensaje = "Código inválido o expirado"
+                        ))
+                        return@launch
+                    }
+                    
+                    // Obtener ubicación actual
+                    val ubicacionActual = geolocalizacionService.obtenerUbicacionActual()
+                    if (ubicacionActual == null) {
+                        onResult(ResultadoAsistencia(
+                            exitoso = false,
+                            mensaje = "No se pudo obtener la ubicación actual"
+                        ))
+                        return@launch
+                    }
+                    
+                    // Validar ubicación
+                    val ubicacionAula = crearUbicacionAula()
+                    if (!asistenciaService.validarUbicacion(ubicacionActual, ubicacionAula)) {
+                        val distancia = ubicacionActual.distanceTo(ubicacionAula)
+                        onResult(ResultadoAsistencia(
+                            exitoso = false,
+                            mensaje = "Debes estar dentro de 20m del aula para registrar asistencia. Distancia actual: ${String.format("%.1f", distancia)}m"
+                        ))
+                        return@launch
+                    }
+                    
+                    // Registrar asistencia
+                    val resultado = asistenciaService.registrarAsistencia(
+                        estudiante.id!!, 
+                        lista, 
+                        ubicacionActual
+                    )
+                    
+                    onResult(ResultadoAsistencia(
+                        exitoso = resultado.exitoso,
+                        mensaje = resultado.mensaje,
+                        detalleId = resultado.detalleId
+                    ))
+                    
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error en registro manual", e)
+                    onResult(ResultadoAsistencia(
+                        exitoso = false,
+                        mensaje = "Error interno al procesar el registro"
+                    ))
+                }
+            }
+        }
+    }
+    
+    /**
+     * Registra asistencia usando datos de QR
+     */
+    fun registrarAsistenciaQR(
+        datosQR: DatosQR,
+        onResult: (ResultadoAsistencia) -> Unit
+    ) {
+        if (activity is androidx.lifecycle.LifecycleOwner) {
+            activity.lifecycleScope.launch {
+                try {
+                    Log.d(TAG, "Iniciando registro QR con lista ID: ${datosQR.listaId}")
+                    
+                    // Obtener estudiante actual
+                    val usuarioId = sharedPreferencesHelper.obtenerUsuarioId()
+                    if (usuarioId == -1L) {
+                        onResult(ResultadoAsistencia(
+                            exitoso = false,
+                            mensaje = "No se pudo identificar al usuario"
+                        ))
+                        return@launch
+                    }
+                    
+                    val estudiante = asistenciaService.buscarEstudiantePorUsuarioId(usuarioId)
+                    if (estudiante == null) {
+                        onResult(ResultadoAsistencia(
+                            exitoso = false,
+                            mensaje = "No se encontró información del estudiante"
+                        ))
+                        return@launch
+                    }
+                    
+                    // Obtener lista por ID (validar que existe)
+                    val asistenciaDAO = AsistenciaDAOFuncional()
+                    val lista = asistenciaDAO.buscarListaPorId(datosQR.listaId)
+                    if (lista == null) {
+                        onResult(ResultadoAsistencia(
+                            exitoso = false,
+                            mensaje = "Lista de asistencia no válida"
+                        ))
+                        return@launch
+                    }
+                    
+                    // Obtener ubicación actual
+                    val ubicacionActual = geolocalizacionService.obtenerUbicacionActual()
+                    if (ubicacionActual == null) {
+                        onResult(ResultadoAsistencia(
+                            exitoso = false,
+                            mensaje = "No se pudo obtener la ubicación actual"
+                        ))
+                        return@launch
+                    }
+                    
+                    // Validar ubicación
+                    val ubicacionAula = crearUbicacionAula()
+                    if (!asistenciaService.validarUbicacion(ubicacionActual, ubicacionAula)) {
+                        val distancia = ubicacionActual.distanceTo(ubicacionAula)
+                        onResult(ResultadoAsistencia(
+                            exitoso = false,
+                            mensaje = "Debes estar dentro de 20m del aula para registrar asistencia. Distancia actual: ${String.format("%.1f", distancia)}m"
+                        ))
+                        return@launch
+                    }
+                    
+                    // Registrar asistencia
+                    val resultado = asistenciaService.registrarAsistencia(
+                        estudiante.id!!, 
+                        lista, 
+                        ubicacionActual
+                    )
+                    
+                    onResult(ResultadoAsistencia(
+                        exitoso = resultado.exitoso,
+                        mensaje = resultado.mensaje,
+                        detalleId = resultado.detalleId
+                    ))
+                    
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error en registro QR", e)
+                    onResult(ResultadoAsistencia(
+                        exitoso = false,
+                        mensaje = "Error interno al procesar el registro"
+                    ))
+                }
+            }
+        }
+    }
+    
+    /**
+     * Obtiene el historial de asistencias del estudiante actual
+     */
+    fun obtenerHistorialEstudiante(onResult: (List<AsistenciaService.DetalleAsistenciaCompleto>) -> Unit) {
+        if (activity is androidx.lifecycle.LifecycleOwner) {
+            activity.lifecycleScope.launch {
+                try {
+                    Log.d(TAG, "Obteniendo historial del estudiante")
+                    
+                    // Obtener estudiante actual
+                    val usuarioId = sharedPreferencesHelper.obtenerUsuarioId()
+                    if (usuarioId == -1L) {
+                        Log.w(TAG, "No se pudo identificar al usuario")
+                        onResult(emptyList())
+                        return@launch
+                    }
+                    
+                    val estudiante = asistenciaService.buscarEstudiantePorUsuarioId(usuarioId)
+                    if (estudiante == null) {
+                        Log.w(TAG, "No se encontró información del estudiante")
+                        onResult(emptyList())
+                        return@launch
+                    }
+                    
+                    // Obtener historial
+                    val historial = asistenciaService.buscarAsistenciasPorEstudiante(estudiante.id!!)
+                    Log.d(TAG, "Historial obtenido: ${historial.size} registros")
+                    
+                    onResult(historial)
+                    
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error al obtener historial", e)
+                    onResult(emptyList())
+                }
+            }
+        }
+    }
+    
+    /**
+     * Valida el formato de un código de asistencia
+     */
+    private fun validarCodigoFormato(codigo: String): Boolean {
+        // Validación simple: código no vacío y con longitud mínima
+        return codigo.trim().length >= 6
+    }
+    
+    /**
+     * Crea un objeto Location con las coordenadas del aula
+     */
+    private fun crearUbicacionAula(): Location {
+        val ubicacionAula = Location("aula")
+        ubicacionAula.latitude = GeolocalizacionService.AULA_LATITUD
+        ubicacionAula.longitude = GeolocalizacionService.AULA_LONGITUD
+        return ubicacionAula
+    }
+    
+    /**
+     * Clase para representar el resultado de un registro de asistencia
+     */
+    data class ResultadoAsistencia(
+        val exitoso: Boolean,
+        val mensaje: String,
+        val detalleId: Long? = null
+    )
+    
+    /**
+     * Clase para representar datos extraídos de un código QR
+     */
+    data class DatosQR(
+        val listaId: Long,
+        val fecha: String,
+        val grupoId: Long
+    )
+}
