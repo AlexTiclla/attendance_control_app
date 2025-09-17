@@ -25,14 +25,40 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Funcionalidades de docente en desarrollo..."
+        android:text="Gestiona tus clases y listas de asistencia"
         android:textColor="@color/secondary_text_color"
         android:textSize="16sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/lblTitulo" />
 
-    <!-- Aquí se agregarán los componentes específicos del docente en fases futuras -->
+    <!-- Botones principales de funcionalidades -->
+    <Button
+        android:id="@+id/btnNuevaLista"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:layout_marginStart="32dp"
+        android:layout_marginEnd="32dp"
+        android:text="Nueva Lista de Asistencia"
+        android:textSize="16sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/lblMensaje" />
+
+    <Button
+        android:id="@+id/btnHistorial"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_marginStart="32dp"
+        android:layout_marginEnd="32dp"
+        android:text="Historial de Asistencia"
+        android:textSize="16sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btnNuevaLista" />
+
 <Button
     android:id="@+id/btnPerfil"
     android:layout_width="0dp"
@@ -41,9 +67,10 @@
     android:layout_marginStart="32dp"
     android:layout_marginEnd="32dp"
     android:text="Gestionar Perfil"
+    style="@style/Widget.Material3.Button.OutlinedButton"
     app:layout_constraintEnd_toEndOf="parent"
     app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintTop_toBottomOf="@id/lblMensaje" />
+    app:layout_constraintTop_toBottomOf="@id/btnHistorial" />
 
 <Button
     android:id="@+id/btnCerrarSesion"

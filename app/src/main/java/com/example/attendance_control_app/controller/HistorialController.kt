@@ -8,17 +8,24 @@ import com.example.attendance_control_app.model.services.AsistenciaService
 import com.example.attendance_control_app.model.data.AsistenciaDAOFuncional
 import com.example.attendance_control_app.util.SupabaseHelper
 import com.example.attendance_control_app.util.SharedPreferencesHelper
+import com.example.attendance_control_app.view.student.HistorialEstudianteActivity
 
 /**
  * Controlador para manejar funcionalidades de historial de asistencia
  * Implementa el patrón MVC coordinando entre vista y servicios
  */
-class HistorialController(private val activity: Activity) {
+class HistorialController(vistaParam: HistorialEstudianteActivity) {
     
     companion object {
         private const val TAG = "HistorialController"
     }
     
+    // === VISTA (View) ===
+    // La vista con la que interactúa este controlador
+    private val vista: HistorialEstudianteActivity = vistaParam
+    
+    // === MODELO (Model) ===
+    // Los servicios que representan el modelo de datos y lógica de negocio
     private val asistenciaService: AsistenciaService
     private val sharedPreferencesHelper: SharedPreferencesHelper
     
@@ -26,7 +33,7 @@ class HistorialController(private val activity: Activity) {
         // Inicializar servicios
         val asistenciaDAO = AsistenciaDAOFuncional()
         asistenciaService = AsistenciaService(asistenciaDAO)
-        sharedPreferencesHelper = SharedPreferencesHelper(activity)
+        sharedPreferencesHelper = SharedPreferencesHelper(vista)
     }
     
     /**
@@ -36,36 +43,34 @@ class HistorialController(private val activity: Activity) {
         onResult: (List<AsistenciaService.DetalleAsistenciaCompleto>) -> Unit,
         onError: (String) -> Unit = {}
     ) {
-        if (activity is androidx.lifecycle.LifecycleOwner) {
-            activity.lifecycleScope.launch {
-                try {
-                    Log.d(TAG, "Obteniendo historial del estudiante")
-                    
-                    // Obtener estudiante actual
-                    val usuarioId = sharedPreferencesHelper.obtenerUsuarioId()
-                    if (usuarioId == -1L) {
-                        Log.w(TAG, "No se pudo identificar al usuario")
-                        onError("No se pudo identificar al usuario")
-                        return@launch
-                    }
-                    
-                    val estudiante = asistenciaService.buscarEstudiantePorUsuarioId(usuarioId)
-                    if (estudiante == null) {
-                        Log.w(TAG, "No se encontró información del estudiante")
-                        onError("No se encontró información del estudiante")
-                        return@launch
-                    }
-                    
-                    // Obtener historial
-                    val historial = asistenciaService.buscarAsistenciasPorEstudiante(estudiante.id!!)
-                    Log.d(TAG, "Historial obtenido: ${historial.size} registros")
-                    
-                    onResult(historial)
-                    
-                } catch (e: Exception) {
-                    Log.e(TAG, "Error al obtener historial", e)
-                    onError("Error al cargar el historial: ${e.message}")
+        vista.lifecycleScope.launch {
+            try {
+                Log.d(TAG, "Obteniendo historial del estudiante")
+                
+                // Obtener estudiante actual
+                val usuarioId = sharedPreferencesHelper.obtenerUsuarioId()
+                if (usuarioId == -1L) {
+                    Log.w(TAG, "No se pudo identificar al usuario")
+                    onError("No se pudo identificar al usuario")
+                    return@launch
                 }
+                
+                val estudiante = asistenciaService.buscarEstudiantePorUsuarioId(usuarioId)
+                if (estudiante == null) {
+                    Log.w(TAG, "No se encontró información del estudiante")
+                    onError("No se encontró información del estudiante")
+                    return@launch
+                }
+                
+                // Obtener historial
+                val historial = asistenciaService.buscarAsistenciasPorEstudiante(estudiante.id!!)
+                Log.d(TAG, "Historial obtenido: ${historial.size} registros")
+                
+                onResult(historial)
+                
+            } catch (e: Exception) {
+                Log.e(TAG, "Error al obtener historial", e)
+                onError("Error al cargar el historial: ${e.message}")
             }
         }
     }

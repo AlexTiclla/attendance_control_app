@@ -37,6 +37,8 @@ CREATE TABLE Lista_Asistencia (
     hora_fin TIME NOT NULL,
     cantidad_asistencia INT NOT NULL,
     url_qr TEXT NOT NULL,
+    codigo_asistencia TEXT NOT NULL,
+    estado TEXT NOT NULL,
     grupo_id BIGINT REFERENCES Grupo(id)
 );
 

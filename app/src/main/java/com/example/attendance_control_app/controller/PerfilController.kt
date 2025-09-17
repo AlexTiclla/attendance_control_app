@@ -15,9 +15,14 @@ import com.example.attendance_control_app.view.common.PerfilActivity
  * - Tiene una instancia de la vista (PerfilActivity)
  * - Tiene una instancia del modelo (PerfilService)
  */
-class PerfilController(private val vista: PerfilActivity) {
+class PerfilController(vistaParam: PerfilActivity) {
     
-    // Instancia del modelo (servicio de perfil)
+    // === VISTA (View) ===
+    // La vista con la que interactúa este controlador
+    private val vista: PerfilActivity = vistaParam
+    
+    // === MODELO (Model) ===
+    // Los servicios que representan el modelo de datos y lógica de negocio
     private val perfilService = PerfilService()
     private val sharedPreferencesHelper = SharedPreferencesHelper(vista)
     
@@ -81,7 +86,7 @@ class PerfilController(private val vista: PerfilActivity) {
             val datosConvertidos = nuevosDatos.mapValues { (_, value) ->
                 when (value) {
                     is String -> value
-                    else -> value?.toString()
+                    else -> value.toString()
                 }
             }
             

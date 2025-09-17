@@ -16,5 +16,17 @@ data class ListaAsistencia(
     @SerialName("url_qr")
     val urlQr: String,
     @SerialName("grupo_id")
-    val grupoId: Long
+    val grupoId: Long,
+    @SerialName("codigo_asistencia")
+    val codigoAsistencia: String? = null,  // Código opcional para registro manual
+    @SerialName("estado")
+    val estado: EstadoLista = EstadoLista.PROGRESO
 )
+
+@Serializable
+enum class EstadoLista(val valor: String) {
+    @SerialName("progreso")
+    PROGRESO("progreso"),
+    @SerialName("finalizado")
+    FINALIZADO("finalizado")
+}

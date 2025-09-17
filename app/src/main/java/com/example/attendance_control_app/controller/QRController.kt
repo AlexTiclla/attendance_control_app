@@ -2,20 +2,32 @@ package com.example.attendance_control_app.controller
 
 import android.app.Activity
 import android.util.Log
+import android.graphics.Bitmap
 import com.example.attendance_control_app.model.services.QRService
+import com.example.attendance_control_app.view.student.ScanQRActivity
 
 /**
  * Controlador para manejar funcionalidades de códigos QR
  * Implementa el patrón MVC coordinando entre vista y servicios
  */
-class QRController(private val activity: Activity) {
+
+class QRController(vistaParam: Activity) {
     
     companion object {
         private const val TAG = "QRController"
     }
     
+    
+    // === VISTA (View) ===
+    // La vista con la que interactúa este controlador
+    private val vista: Activity = vistaParam
+    
+    // === MODELO (Model) ===
+    // Los servicios que representan el modelo de datos y lógica de negocio
     private val qrService: QRService = QRService()
-    private val asistenciaController: AsistenciaController = AsistenciaController(activity)
+    private val asistenciaController: AsistenciaController = AsistenciaController(vista)
+    
+
     
     /**
      * Procesa un código QR escaneado
@@ -62,4 +74,22 @@ class QRController(private val activity: Activity) {
     fun validarFormatoQR(codigoQR: String): Boolean {
         return codigoQR.isNotBlank() && codigoQR.length >= 6
     }
+
+    /**
+ * Genera un código QR a partir de una URL
+ */
+fun generarQR(url: String, callback: (Bitmap?) -> Unit) {
+    qrService.generarQR(url) { bitmap ->
+        callback(bitmap)
+    }
+}
+
+/**
+ * Descarga un código QR
+ */
+fun descargarQR(url: String, nombreArchivo: String, callback: (Boolean) -> Unit) {
+    qrService.descargarQR(url, nombreArchivo) { exito ->
+        callback(exito)
+    }
+}
 }

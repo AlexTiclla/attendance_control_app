@@ -8,8 +8,14 @@ import com.example.attendance_control_app.view.teacher.DocenteMainActivity
 /**
  * Controlador para DocenteMainActivity siguiendo el patrón MVC
  */
-class DocenteController(private val vista: DocenteMainActivity) {
+class DocenteController(vistaParam: DocenteMainActivity) {
     
+    // === VISTA (View) ===
+    // La vista con la que interactúa este controlador
+    private val vista: DocenteMainActivity = vistaParam
+    
+    // === MODELO (Model) ===
+    // Los servicios que representan el modelo de datos y lógica de negocio
     private val authService = AuthService()
     private val sharedPreferencesHelper = SharedPreferencesHelper(vista)
     

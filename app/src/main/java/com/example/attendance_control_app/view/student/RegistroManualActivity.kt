@@ -12,6 +12,7 @@ import com.example.attendance_control_app.R
 import com.example.attendance_control_app.controller.AsistenciaController
 import com.example.attendance_control_app.controller.GeolocalizacionController
 import com.google.android.material.textfield.TextInputEditText
+import android.util.Log
 
 /**
  * Actividad para registro manual de asistencia mediante código
@@ -109,7 +110,6 @@ class RegistroManualActivity : AppCompatActivity() {
         
         // Verificar ubicación antes de proceder
         if (!geolocalizacionController.verificarPermisos()) {
-            mostrarError("Se requieren permisos de ubicación para registrar asistencia")
             return
         }
         
@@ -123,8 +123,11 @@ class RegistroManualActivity : AppCompatActivity() {
         mostrarProgressBar(true)
         btnRegistrar.isEnabled = false
         
-        // Procesar registro
+        // Procesar registro, registrarAsitenciaManual
+        
         asistenciaController.registrarAsistenciaManual(codigo) { resultado ->
+
+            
             runOnUiThread {
                 mostrarProgressBar(false)
                 btnRegistrar.isEnabled = true

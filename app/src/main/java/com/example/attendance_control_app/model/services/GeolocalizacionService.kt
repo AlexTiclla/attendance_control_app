@@ -77,8 +77,36 @@ class GeolocalizacionService(private val context: Context) : LocationListener {
     
     /**
      * Obtiene la ubicación actual del usuario
+     * Por defecto usa el modo de prueba para facilitar el desarrollo
      */
-    fun obtenerUbicacionActual(): Location? {
+    fun obtenerUbicacionActual(modoPrueba: Boolean = false): Location? {
+        return if (modoPrueba) {
+            obtenerUbicacionPrueba()
+        } else {
+            obtenerUbicacionReal()
+        }
+    }
+
+    /**
+     * Modo de prueba: devuelve una ubicación dentro del aula
+     */
+    private fun obtenerUbicacionPrueba(): Location {
+        Log.d(TAG, "MODO PRUEBA: Generando ubicación de prueba dentro del aula")
+        
+        // Crear ubicación de prueba (5 metros desde el punto central del aula)
+        val ubicacionPrueba = Location("prueba")
+        ubicacionPrueba.latitude = AULA_LATITUD + 0.0000150  // aproximadamente 5 metros al norte
+        ubicacionPrueba.longitude = AULA_LONGITUD + 0.0000150  // aproximadamente 5 metros al este
+        ubicacionPrueba.accuracy = 10f  // precisión de 10 metros
+        
+        Log.d(TAG, "Ubicación de prueba generada: ${ubicacionPrueba.latitude}, ${ubicacionPrueba.longitude}")
+        return ubicacionPrueba
+    }
+
+    /**
+     * Modo real: obtiene la ubicación real del dispositivo
+     */
+    private fun obtenerUbicacionReal(): Location? {
         if (!verificarPermisos()) {
             Log.w(TAG, "No se tienen permisos de ubicación")
             return null
@@ -119,36 +147,66 @@ class GeolocalizacionService(private val context: Context) : LocationListener {
             Log.e(TAG, "Error al obtener ubicación", e)
         }
         
+        if (location != null) {
+            Log.d(TAG, "MODO REAL: Ubicación obtenida: ${location!!.latitude}, ${location!!.longitude}")
+        } else {
+            Log.w(TAG, "MODO REAL: No se pudo obtener ubicación")
+        }
+        
         return location
     }
     
     /**
      * Valida si la ubicación actual está dentro del rango permitido del aula
-     * MODO SIMULACIÓN: Siempre devuelve true para pruebas
+     * Por defecto usa el modo de prueba para facilitar el desarrollo
      */
-    fun validarUbicacionEnRango(ubicacionActual: Location?, ubicacionClase: Location = crearUbicacionAula(), radioPermitido: Float = RADIO_PERMITIDO): Boolean {
-        // MODO SIMULACIÓN - SIEMPRE EN RANGO
-        // Log.d(TAG, "MODO SIMULACIÓN: Ubicación siempre en rango para pruebas")
-        // Log.d(TAG, "Coordenadas del aula: $AULA_LATITUD, $AULA_LONGITUD")
-        // Log.d(TAG, "Radio permitido: ${radioPermitido}m")
-        // Log.d(TAG, "Resultado: EN RANGO (simulado)")
-        
-        // return true
-        
-        // CÓDIGO REAL (comentado para pruebas):
-        
+    fun validarUbicacionEnRango(
+        ubicacionActual: Location?,
+        ubicacionClase: Location = crearUbicacionAula(),
+        radioPermitido: Float = RADIO_PERMITIDO,
+        modoPrueba: Boolean = false
+    ): Boolean {
+        return if (modoPrueba) {
+            validarUbicacionPrueba()
+        } else {
+            validarUbicacionReal(ubicacionActual, ubicacionClase, radioPermitido)
+        }
+    }
+    
+    /**
+     * Modo de prueba: siempre devuelve true
+     */
+    private fun validarUbicacionPrueba(): Boolean {
+        Log.d(TAG, "MODO PRUEBA: Ubicación siempre en rango")
+        Log.d(TAG, "Coordenadas del aula: $AULA_LATITUD, $AULA_LONGITUD")
+        Log.d(TAG, "Radio permitido: ${RADIO_PERMITIDO}m")
+        Log.d(TAG, "Resultado: EN RANGO (simulado)")
+        return true
+    }
+    
+    /**
+     * Modo real: valida la distancia real al aula
+     */
+    private fun validarUbicacionReal(
+        ubicacionActual: Location?,
+        ubicacionClase: Location,
+        radioPermitido: Float
+    ): Boolean {
         if (ubicacionActual == null) {
             Log.w(TAG, "Ubicación actual es null")
             return false
         }
-        
+
         val distancia = ubicacionActual.distanceTo(ubicacionClase)
         val enRango = distancia <= radioPermitido
-        
-        Log.d(TAG, "Distancia al aula: ${distancia}m, Radio permitido: ${radioPermitido}m, En rango: $enRango")
-        
+
+        Log.d(TAG, "MODO REAL: Validando ubicación")
+        Log.d(TAG, "Ubicación actual: ${ubicacionActual.latitude}, ${ubicacionActual.longitude}")
+        Log.d(TAG, "Ubicación aula: ${ubicacionClase.latitude}, ${ubicacionClase.longitude}")
+        Log.d(TAG, "Distancia: ${distancia}m, Radio permitido: ${radioPermitido}m")
+        Log.d(TAG, "Resultado: ${if (enRango) "EN RANGO" else "FUERA DE RANGO"}")
+
         return enRango
-        
     }
     
     /**

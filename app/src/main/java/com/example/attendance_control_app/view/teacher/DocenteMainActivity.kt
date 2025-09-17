@@ -55,15 +55,24 @@ class DocenteMainActivity : AppCompatActivity() {
      * Configura la interfaz de usuario
      */
     private fun configurarInterfaz() {
-        // TODO: Implementar configuración de la interfaz
         Log.d("DocenteMainActivity", "Configurando interfaz para docente")
         
         val nombreUsuario = docenteController.obtenerNombreUsuarioActual()
         Toast.makeText(this, "¡Bienvenido $nombreUsuario!", Toast.LENGTH_SHORT).show()
 
+        // Configurar listeners de los botones
+        findViewById<Button>(R.id.btnNuevaLista).setOnClickListener {
+            startActivity(Intent(this, NuevaListaAsistenciaActivity::class.java))
+        }
+        
+        findViewById<Button>(R.id.btnHistorial).setOnClickListener {
+            startActivity(Intent(this, HistorialAsistenciaActivity::class.java))
+        }
+        
         findViewById<Button>(R.id.btnPerfil).setOnClickListener {
             startActivity(Intent(this, PerfilActivity::class.java))
         }
+        
         findViewById<Button>(R.id.btnCerrarSesion).setOnClickListener {
             cerrarSesionYRedirigir()
         }
@@ -90,6 +99,6 @@ class DocenteMainActivity : AppCompatActivity() {
     
     override fun onDestroy() {
         super.onDestroy()
-        Log.d("DocenteMainActivity", "DocenteMainActivity destruida")
+        Log.d("DocenteMainActivity", "Actividad destruida")
     }
 }

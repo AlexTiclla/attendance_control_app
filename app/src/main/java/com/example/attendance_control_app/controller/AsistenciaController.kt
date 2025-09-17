@@ -15,12 +15,18 @@ import com.example.attendance_control_app.util.SharedPreferencesHelper
  * Controlador para manejar funcionalidades de asistencia
  * Implementa el patrón MVC coordinando entre vista y servicios
  */
-class AsistenciaController(private val activity: Activity) {
+class AsistenciaController(vistaParam: Activity) {
     
     companion object {
         private const val TAG = "AsistenciaController"
     }
     
+    // === VISTA (View) ===
+    // La vista con la que interactúa este controlador
+    private val vista: Activity = vistaParam
+    
+    // === MODELO (Model) ===
+    // Los servicios que representan el modelo de datos y lógica de negocio
     private val asistenciaService: AsistenciaService
     private val geolocalizacionService: GeolocalizacionService
     private val sharedPreferencesHelper: SharedPreferencesHelper
@@ -29,21 +35,20 @@ class AsistenciaController(private val activity: Activity) {
         // Inicializar servicios
         val asistenciaDAO = AsistenciaDAOFuncional()
         asistenciaService = AsistenciaService(asistenciaDAO)
-        geolocalizacionService = GeolocalizacionService(activity)
-        sharedPreferencesHelper = SharedPreferencesHelper(activity)
+        geolocalizacionService = GeolocalizacionService(vista)
+        sharedPreferencesHelper = SharedPreferencesHelper(vista)
     }
     
     /**
-     * Registra asistencia usando código manual
+     * Registra asistencia usando código manual, demostrando CU2: Registrar Asistencia con Código
      */
     fun registrarAsistenciaManual(
         codigo: String,
         onResult: (ResultadoAsistencia) -> Unit
     ) {
-        if (activity is androidx.lifecycle.LifecycleOwner) {
-            activity.lifecycleScope.launch {
+        if (vista is androidx.lifecycle.LifecycleOwner) {
+            vista.lifecycleScope.launch {
                 try {
-                    Log.d(TAG, "Iniciando registro manual con código: $codigo")
                     
                     // Validar formato del código
                     if (!validarCodigoFormato(codigo)) {
@@ -94,7 +99,7 @@ class AsistenciaController(private val activity: Activity) {
                     }
                     
                     // Validar ubicación
-                    val ubicacionAula = crearUbicacionAula()
+                    val ubicacionAula = crearUbicacionAula() // Crear ubicación del aula accede a los modelos>servicios de geolocalizacion
                     if (!asistenciaService.validarUbicacion(ubicacionActual, ubicacionAula)) {
                         val distancia = ubicacionActual.distanceTo(ubicacionAula)
                         onResult(ResultadoAsistencia(
@@ -135,8 +140,8 @@ class AsistenciaController(private val activity: Activity) {
         datosQR: DatosQR,
         onResult: (ResultadoAsistencia) -> Unit
     ) {
-        if (activity is androidx.lifecycle.LifecycleOwner) {
-            activity.lifecycleScope.launch {
+        if (vista is androidx.lifecycle.LifecycleOwner) {
+            vista.lifecycleScope.launch {
                 try {
                     Log.d(TAG, "Iniciando registro QR con lista ID: ${datosQR.listaId}")
                     
@@ -219,8 +224,8 @@ class AsistenciaController(private val activity: Activity) {
      * Obtiene el historial de asistencias del estudiante actual
      */
     fun obtenerHistorialEstudiante(onResult: (List<AsistenciaService.DetalleAsistenciaCompleto>) -> Unit) {
-        if (activity is androidx.lifecycle.LifecycleOwner) {
-            activity.lifecycleScope.launch {
+        if (vista is androidx.lifecycle.LifecycleOwner) {
+            vista.lifecycleScope.launch {
                 try {
                     Log.d(TAG, "Obteniendo historial del estudiante")
                     

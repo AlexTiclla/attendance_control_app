@@ -12,6 +12,20 @@ import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.FilterOperator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+
+
+
+
+@Serializable
+data class DetalleListaResponse(
+    val id: Long,
+    val presente: Boolean,
+    val lugar: String,
+    val hora_escaneada: String,
+    val estudiante_id: Long,
+    val lista_asistencia_id: Long
+)
 
 /**
  * DAO funcional para manejar operaciones de asistencia en Supabase
@@ -36,17 +50,15 @@ class AsistenciaDAOFuncional {
     suspend fun buscarListaPorCodigo(codigo: String): ListaAsistencia? {
         return withContext(Dispatchers.IO) {
             try {
-                Log.d(TAG, "Buscando lista por código: $codigo")
+
                 
                 val resultado = supabase.postgrest[TABLA_LISTA_ASISTENCIA]
                     .select()
                     .decodeList<ListaAsistencia>()
                     .firstOrNull { it.urlQr == codigo }
                 
-                Log.d(TAG, "Lista encontrada: ${resultado?.id}")
                 resultado
             } catch (e: Exception) {
-                Log.e(TAG, "Error al buscar lista por código", e)
                 null
             }
         }
@@ -58,17 +70,14 @@ class AsistenciaDAOFuncional {
     suspend fun buscarListaPorId(id: Long): ListaAsistencia? {
         return withContext(Dispatchers.IO) {
             try {
-                Log.d(TAG, "Buscando lista por ID: $id")
                 
                 val resultado = supabase.postgrest[TABLA_LISTA_ASISTENCIA]
                     .select()
                     .decodeList<ListaAsistencia>()
                     .firstOrNull { it.id == id }
                 
-                Log.d(TAG, "Lista encontrada: ${resultado?.id}")
                 resultado
             } catch (e: Exception) {
-                Log.e(TAG, "Error al buscar lista por ID", e)
                 null
             }
         }
@@ -80,20 +89,19 @@ class AsistenciaDAOFuncional {
     suspend fun verificarAsistenciaExistente(estudianteId: Long, listaAsistenciaId: Long): Boolean {
         return withContext(Dispatchers.IO) {
             try {
-                Log.d(TAG, "Verificando asistencia existente - Estudiante: $estudianteId, Lista: $listaAsistenciaId")
                 
-                val resultado = supabase.postgrest[TABLA_DETALLE_LISTA]
-                    .select(Columns.list("id"))
-                    .decodeList<Map<String, Any>>()
+                // Obtener detalles y filtrar
+                val detalles = supabase.postgrest[TABLA_DETALLE_LISTA]
+                    .select()
+                    .decodeList<DetalleListaResponse>()
                     .any { 
-                        it["estudiante_id"]?.toString()?.toLongOrNull() == estudianteId && 
-                        it["lista_asistencia_id"]?.toString()?.toLongOrNull() == listaAsistenciaId 
+                        it.estudiante_id == estudianteId && 
+                        it.lista_asistencia_id == listaAsistenciaId 
                     }
                 
-                Log.d(TAG, "Asistencia ya existe: $resultado")
-                resultado
+                detalles
             } catch (e: Exception) {
-                Log.e(TAG, "Error al verificar asistencia existente", e)
+ 
                 false
             }
         }
@@ -105,17 +113,22 @@ class AsistenciaDAOFuncional {
     suspend fun guardarDetalleLista(detalle: DetalleLista): Long? {
         return withContext(Dispatchers.IO) {
             try {
-                Log.d(TAG, "Guardando detalle de lista: $detalle")
+
                 
-                val resultado = supabase.postgrest[TABLA_DETALLE_LISTA]
-                    .insert(detalle)
-                    .decodeSingle<Map<String, Any>>()
+                // Insertar directamente el objeto DetalleLista
+                val response = supabase.postgrest[TABLA_DETALLE_LISTA]
+                    .insert(DetalleLista(
+                        presente = detalle.presente,
+                        lugar = detalle.lugar,
+                        horaEscaneada = detalle.horaEscaneada,
+                        estudianteId = detalle.estudianteId,
+                        listaAsistenciaId = detalle.listaAsistenciaId
+                    ))
+                    .decodeSingle<DetalleLista>()
                 
-                val id = resultado["id"]?.toString()?.toLongOrNull()
-                Log.d(TAG, "Detalle guardado con ID: $id")
-                id
+                response.id
             } catch (e: Exception) {
-                Log.e(TAG, "Error al guardar detalle de lista", e)
+
                 null
             }
         }
@@ -127,26 +140,41 @@ class AsistenciaDAOFuncional {
     suspend fun actualizarContadorAsistencia(idLista: Long) {
         withContext(Dispatchers.IO) {
             try {
-                Log.d(TAG, "Actualizando contador de asistencia para lista: $idLista")
+
+                
+                // Obtener lista actual para verificar
+                val listaActual = supabase.postgrest[TABLA_LISTA_ASISTENCIA]
+                    .select()
+                    .decodeList<ListaAsistencia>()
+                    .firstOrNull { it.id == idLista }
+                
+
                 
                 // Contar asistencias presentes
-                val conteoResultado = supabase.postgrest[TABLA_DETALLE_LISTA]
-                    .select(Columns.list("id"))
-                    .decodeList<Map<String, Any>>()
-                    .count { 
-                        it["lista_asistencia_id"]?.toString()?.toLongOrNull() == idLista && 
-                        it["presente"]?.toString()?.toBooleanStrictOrNull() == true 
-                    }
+                val detalles = supabase.postgrest[TABLA_DETALLE_LISTA]
+                    .select()
+                    .decodeList<DetalleLista>()
+                
+                
+                val detallesFiltrados = detalles.filter { it.listaAsistenciaId == idLista && it.presente }
+                
+                val conteoResultado = detallesFiltrados.size
                 
                 // Actualizar el contador en la lista
-                supabase.postgrest[TABLA_LISTA_ASISTENCIA]
-                    .update(mapOf("cantidad_asistencia" to conteoResultado)) {
-                        filter(column = "id", operator = FilterOperator.EQ, value = idLista)
-                    }
+                val actualizacion = mapOf(
+                    "cantidad_asistencia" to conteoResultado
+                )
                 
-                Log.d(TAG, "Contador actualizado - Lista: $idLista, Cantidad: $conteoResultado")
+                val listaActualizada = supabase.postgrest[TABLA_LISTA_ASISTENCIA]
+                    .update(actualizacion) {
+                        filter("id", FilterOperator.EQ, idLista)
+                    }
+                    .decodeSingle<ListaAsistencia>()
+
+                
             } catch (e: Exception) {
-                Log.e(TAG, "Error al actualizar contador de asistencia", e)
+
+                throw e  // Re-lanzar la excepción para que se maneje arriba
             }
         }
     }
@@ -157,7 +185,7 @@ class AsistenciaDAOFuncional {
     suspend fun obtenerDetallesPorEstudiante(estudianteId: Long): List<DetalleLista> {
         return withContext(Dispatchers.IO) {
             try {
-                Log.d(TAG, "Obteniendo detalles por estudiante: $estudianteId")
+
                 
                 val resultado = supabase.postgrest[TABLA_DETALLE_LISTA]
                     .select()
@@ -165,10 +193,8 @@ class AsistenciaDAOFuncional {
                     .filter { it.estudianteId == estudianteId }
                     .sortedByDescending { it.horaEscaneada }
                 
-                Log.d(TAG, "Encontrados ${resultado.size} detalles para estudiante $estudianteId")
                 resultado
             } catch (e: Exception) {
-                Log.e(TAG, "Error al obtener detalles por estudiante", e)
                 emptyList()
             }
         }
@@ -182,17 +208,14 @@ class AsistenciaDAOFuncional {
             try {
                 if (idsListas.isEmpty()) return@withContext emptyList()
                 
-                Log.d(TAG, "Obteniendo listas de asistencia: $idsListas")
                 
                 val resultado = supabase.postgrest[TABLA_LISTA_ASISTENCIA]
                     .select()
                     .decodeList<ListaAsistencia>()
                     .filter { it.id in idsListas }
                 
-                Log.d(TAG, "Encontradas ${resultado.size} listas de asistencia")
                 resultado
             } catch (e: Exception) {
-                Log.e(TAG, "Error al obtener listas de asistencia", e)
                 emptyList()
             }
         }
@@ -206,17 +229,14 @@ class AsistenciaDAOFuncional {
             try {
                 if (idsGrupos.isEmpty()) return@withContext emptyList()
                 
-                Log.d(TAG, "Obteniendo grupos: $idsGrupos")
                 
                 val resultado = supabase.postgrest[TABLA_GRUPO]
                     .select()
                     .decodeList<Grupo>()
                     .filter { it.id in idsGrupos }
                 
-                Log.d(TAG, "Encontrados ${resultado.size} grupos")
                 resultado
             } catch (e: Exception) {
-                Log.e(TAG, "Error al obtener grupos", e)
                 emptyList()
             }
         }
@@ -230,17 +250,14 @@ class AsistenciaDAOFuncional {
             try {
                 if (idsMaterias.isEmpty()) return@withContext emptyList()
                 
-                Log.d(TAG, "Obteniendo materias: $idsMaterias")
                 
                 val resultado = supabase.postgrest[TABLA_MATERIA]
                     .select()
                     .decodeList<Materia>()
                     .filter { it.id in idsMaterias }
                 
-                Log.d(TAG, "Encontradas ${resultado.size} materias")
                 resultado
             } catch (e: Exception) {
-                Log.e(TAG, "Error al obtener materias", e)
                 emptyList()
             }
         }
@@ -252,17 +269,14 @@ class AsistenciaDAOFuncional {
     suspend fun buscarEstudiantePorUsuarioId(usuarioId: Long): Estudiante? {
         return withContext(Dispatchers.IO) {
             try {
-                Log.d(TAG, "Buscando estudiante por usuario ID: $usuarioId")
                 
                 val resultado = supabase.postgrest[TABLA_ESTUDIANTE]
                     .select()
                     .decodeList<Estudiante>()
                     .firstOrNull { it.usuarioId == usuarioId }
                 
-                Log.d(TAG, "Estudiante encontrado: ${resultado?.id}")
                 resultado
             } catch (e: Exception) {
-                Log.e(TAG, "Error al buscar estudiante por usuario ID", e)
                 null
             }
         }

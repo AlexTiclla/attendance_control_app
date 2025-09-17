@@ -13,9 +13,14 @@ import com.example.attendance_control_app.util.SharedPreferencesHelper
  * - Tiene una instancia de la vista (MainActivity)
  * - Tiene una instancia del modelo (AuthService)
  */
-class MainController(private val vista: MainActivity) {
+class MainController(vistaParam: MainActivity) {
     
-    // Instancia del modelo (servicio de autenticación)
+    // === VISTA (View) ===
+    // La vista con la que interactúa este controlador
+    private val vista: MainActivity = vistaParam
+    
+    // === MODELO (Model) ===
+    // Los servicios que representan el modelo de datos y lógica de negocio
     private val authService = AuthService()
     private val sharedPreferencesHelper = SharedPreferencesHelper(vista)
     

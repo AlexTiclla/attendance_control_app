@@ -1,104 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="4dp"
-    app:cardCornerRadius="8dp"
-    app:cardElevation="2dp">
+    android:layout_marginVertical="4dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?android:attr/selectableItemBackground"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="3dp">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="vertical"
         android:padding="16dp">
 
-        <ImageView
-            android:id="@+id/imgEstado"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:contentDescription="Estado de asistencia"
-            android:src="@drawable/ic_check_circle_24"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:tint="@android:color/holo_green_dark" />
-
-        <TextView
-            android:id="@+id/txtFecha"
-            android:layout_width="0dp"
+        <!-- Header con fecha y estado -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginEnd="8dp"
-            android:textColor="@color/primary_text_color"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            app:layout_constraintEnd_toStartOf="@id/txtHora"
-            app:layout_constraintStart_toEndOf="@id/imgEstado"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:text="15 de Septiembre, 2024" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
 
-        <TextView
-            android:id="@+id/txtHora"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@color/secondary_text_color"
-            android:textSize="14sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:text="14:30" />
+            <ImageView
+                android:id="@+id/imgEstado"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="8dp"
+                android:src="@android:drawable/ic_dialog_info"
+                android:contentDescription="Estado de asistencia" />
 
+            <TextView
+                android:id="@+id/txtFecha"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="15 Mar 2024"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@color/primary_color" />
+
+            <TextView
+                android:id="@+id/txtHora"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="08:30"
+                android:textSize="14sp"
+                android:textColor="@color/secondary_text_color" />
+
+            <View
+                android:id="@+id/indicadorPresente"
+                android:layout_width="4dp"
+                android:layout_height="4dp"
+                android:background="@android:color/holo_green_dark"
+                android:layout_marginStart="8dp" />
+
+        </LinearLayout>
+
+        <!-- Información de materia y grupo -->
         <TextView
             android:id="@+id/txtMateria"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="4dp"
-            android:layout_marginEnd="8dp"
-            android:textColor="@color/primary_color"
+            android:text="Arquitectura de Software"
             android:textSize="14sp"
             android:textStyle="bold"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/imgEstado"
-            app:layout_constraintTop_toBottomOf="@id/txtFecha"
-            tools:text="Arquitectura de Software" />
+            android:layout_marginBottom="4dp" />
 
         <TextView
             android:id="@+id/txtGrupo"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="2dp"
-            android:layout_marginEnd="8dp"
-            android:textColor="@color/secondary_text_color"
+            android:text="Grupo A - MAÑANA"
             android:textSize="12sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/imgEstado"
-            app:layout_constraintTop_toBottomOf="@id/txtMateria"
-            tools:text="Grupo A - Turno Mañana" />
+            android:textColor="@color/secondary_text_color"
+            android:layout_marginBottom="4dp" />
 
         <TextView
             android:id="@+id/txtUbicacion"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="2dp"
-            android:layout_marginEnd="8dp"
+            android:text="Ubicación: Aula 101"
+            android:textSize="12sp"
             android:textColor="@color/secondary_text_color"
-            android:textSize="11sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/imgEstado"
-            app:layout_constraintTop_toBottomOf="@id/txtGrupo"
-            tools:text="Ubicación: -17.776, -63.195" />
+            android:layout_marginBottom="8dp" />
 
-        <View
-            android:id="@+id/indicadorPresente"
-            android:layout_width="4dp"
-            android:layout_height="0dp"
-            android:background="@android:color/holo_green_dark"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+        <!-- Indicador visual para ver más -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Toca para ver detalles"
+            android:textSize="10sp"
+            android:textColor="@color/secondary_text_color"
+            android:textAlignment="center"
+            android:layout_marginTop="8dp"
+            android:alpha="0.7" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
 
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

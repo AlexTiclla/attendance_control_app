@@ -81,6 +81,27 @@
             android:exported="false"
             android:parentActivityName=".view.student.EstudianteMainActivity" />
             
+        <!-- Actividades de docente -->
+        <activity
+            android:name=".view.teacher.NuevaListaAsistenciaActivity"
+            android:exported="false"
+            android:parentActivityName=".view.teacher.DocenteMainActivity" />
+            
+        <activity
+            android:name=".view.teacher.HistorialAsistenciaActivity"
+            android:exported="false"
+            android:parentActivityName=".view.teacher.DocenteMainActivity" />
+            
+        <activity
+            android:name=".view.teacher.VistaQRAsistenciaActivity"
+            android:exported="false"
+            android:parentActivityName=".view.teacher.DocenteMainActivity" />
+            
+        <activity
+            android:name=".view.teacher.DetalleListaActivity"
+            android:exported="false"
+            android:parentActivityName=".view.teacher.DocenteMainActivity" />
+            
     </application>
 
 </manifest>

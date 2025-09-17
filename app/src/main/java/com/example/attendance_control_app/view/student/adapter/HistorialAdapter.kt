@@ -12,6 +12,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+
 /**
  * Adaptador para mostrar el historial de asistencias en RecyclerView
  */

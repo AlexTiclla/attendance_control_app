@@ -16,9 +16,14 @@ import kotlinx.coroutines.withContext
  * - Tiene una instancia de la vista (LoginActivity)
  * - Tiene una instancia del modelo (AuthService)
  */
-class AuthController(private val vista: LoginActivity) {
+class AuthController(vistaParam: LoginActivity) {
     
-    // Instancia del modelo (servicio de autenticación)
+    // === VISTA (View) ===
+    // La vista con la que interactúa este controlador
+    private val vista: LoginActivity = vistaParam
+    
+    // === MODELO (Model) ===
+    // Los servicios que representan el modelo de datos y lógica de negocio
     private val authService = AuthService()
     private val sharedPreferencesHelper = SharedPreferencesHelper(vista)
     

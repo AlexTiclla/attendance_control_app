@@ -29,7 +29,6 @@ class AsistenciaService(private val asistenciaDAO: AsistenciaDAOFuncional) {
     suspend fun validarCodigo(codigo: String): ListaAsistencia? {
         return withContext(Dispatchers.IO) {
             try {
-                Log.d(TAG, "Validando código: $codigo")
                 
                 if (codigo.isBlank()) {
                     Log.w(TAG, "Código vacío")
@@ -38,20 +37,16 @@ class AsistenciaService(private val asistenciaDAO: AsistenciaDAOFuncional) {
                 
                 val lista = asistenciaDAO.buscarListaPorCodigo(codigo)
                 if (lista == null) {
-                    Log.w(TAG, "No se encontró lista con código: $codigo")
                     return@withContext null
                 }
                 
                 // Validar que la lista esté activa (dentro del horario)
                 if (!validarHorarioLista(lista)) {
-                    Log.w(TAG, "Lista fuera del horario permitido")
                     return@withContext null
                 }
                 
-                Log.d(TAG, "Código válido - Lista ID: ${lista.id}")
                 lista
             } catch (e: Exception) {
-                Log.e(TAG, "Error al validar código", e)
                 null
             }
         }
@@ -64,7 +59,6 @@ class AsistenciaService(private val asistenciaDAO: AsistenciaDAOFuncional) {
         val distancia = calcularDistancia(ubicacionActual, ubicacionClase)
         val valida = distancia <= RADIO_PERMITIDO
         
-        Log.d(TAG, "Validación de ubicación - Distancia: ${distancia}m, Válida: $valida")
         return valida
     }
     
@@ -78,16 +72,15 @@ class AsistenciaService(private val asistenciaDAO: AsistenciaDAOFuncional) {
     ): ResultadoAsistencia {
         return withContext(Dispatchers.IO) {
             try {
-                Log.d(TAG, "Registrando asistencia - Estudiante: $estudianteId, Lista: ${listaAsistencia.id}")
-                
+                /
                 // Verificar si ya registró asistencia
                 val yaRegistro = asistenciaDAO.verificarAsistenciaExistente(
                     estudianteId, 
                     listaAsistencia.id!!
                 )
                 
-                if (yaRegistro) {
-                    Log.w(TAG, "El estudiante ya registró asistencia en esta lista")
+                // Un estudiante no puede registrar asistencia más de una vez para la misma lista
+                if (yaRegistro) { 
                     return@withContext ResultadoAsistencia(
                         exitoso = false,
                         mensaje = "Ya registraste asistencia para esta clase"
@@ -103,27 +96,38 @@ class AsistenciaService(private val asistenciaDAO: AsistenciaDAOFuncional) {
                     listaAsistenciaId = listaAsistencia.id
                 )
                 
-                // Guardar el detalle
-                val detalleId = asistenciaDAO.guardarDetalleLista(detalle)
-                if (detalleId == null) {
-                    Log.e(TAG, "Error al guardar detalle de asistencia")
-                    return@withContext ResultadoAsistencia(
+                try {
+                    
+                    // Guardar el detalle
+                    val detalleId = asistenciaDAO.guardarDetalleLista(detalle)
+                    
+                    if (detalleId == null) {
+                        return@withContext ResultadoAsistencia(
+                            exitoso = false,
+                            mensaje = "Error al registrar asistencia"
+                        )
+                    }
+                    
+                    
+                    // Actualizar contador de asistencia
+                    try {
+                        asistenciaDAO.actualizarContadorAsistencia(listaAsistencia.id)
+                    } catch (e: Exception) {
+                        // Aún así continuamos porque el detalle se guardó
+                    }
+          
+                    ResultadoAsistencia(
+                        exitoso = true,
+                        mensaje = "Asistencia registrada exitosamente",
+                        detalleId = detalleId
+                    )
+                } catch (e: Exception) {
+                    ResultadoAsistencia(
                         exitoso = false,
-                        mensaje = "Error al registrar asistencia"
+                        mensaje = "Error al registrar asistencia: ${e.message}"
                     )
                 }
-                
-                // Actualizar contador de asistencia
-                asistenciaDAO.actualizarContadorAsistencia(listaAsistencia.id)
-                
-                Log.d(TAG, "Asistencia registrada exitosamente - Detalle ID: $detalleId")
-                ResultadoAsistencia(
-                    exitoso = true,
-                    mensaje = "Asistencia registrada exitosamente",
-                    detalleId = detalleId
-                )
             } catch (e: Exception) {
-                Log.e(TAG, "Error al registrar asistencia", e)
                 ResultadoAsistencia(
                     exitoso = false,
                     mensaje = "Error interno al registrar asistencia"
@@ -138,19 +142,16 @@ class AsistenciaService(private val asistenciaDAO: AsistenciaDAOFuncional) {
     suspend fun buscarAsistenciasPorEstudiante(estudianteId: Long): List<DetalleAsistenciaCompleto> {
         return withContext(Dispatchers.IO) {
             try {
-                Log.d(TAG, "Buscando asistencias del estudiante: $estudianteId")
                 
                 // Obtener detalles de asistencia
                 val detalles = asistenciaDAO.obtenerDetallesPorEstudiante(estudianteId)
                 if (detalles.isEmpty()) {
-                    Log.d(TAG, "No se encontraron asistencias para el estudiante")
                     return@withContext emptyList()
                 }
                 
                 // Obtener información completa
                 obtenerInformacionCompleta(detalles)
             } catch (e: Exception) {
-                Log.e(TAG, "Error al buscar asistencias por estudiante", e)
                 emptyList()
             }
         }
@@ -201,10 +202,8 @@ class AsistenciaService(private val asistenciaDAO: AsistenciaDAOFuncional) {
                     } else null
                 }
                 
-                Log.d(TAG, "Información completa obtenida: ${detallesCompletos.size} registros")
                 detallesCompletos
             } catch (e: Exception) {
-                Log.e(TAG, "Error al obtener información completa", e)
                 emptyList()
             }
         }
@@ -216,10 +215,8 @@ class AsistenciaService(private val asistenciaDAO: AsistenciaDAOFuncional) {
     suspend fun buscarEstudiantePorUsuarioId(usuarioId: Long): Estudiante? {
         return withContext(Dispatchers.IO) {
             try {
-                Log.d(TAG, "Buscando estudiante por usuario ID: $usuarioId")
                 asistenciaDAO.buscarEstudiantePorUsuarioId(usuarioId)
             } catch (e: Exception) {
-                Log.e(TAG, "Error al buscar estudiante por usuario ID", e)
                 null
             }
         }

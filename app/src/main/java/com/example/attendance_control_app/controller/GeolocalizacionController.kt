@@ -10,19 +10,25 @@ import com.example.attendance_control_app.util.PermisosHelper
  * Controlador para manejar funcionalidades de geolocalización
  * Implementa el patrón MVC coordinando entre vista y servicios
  */
-class GeolocalizacionController(private val activity: Activity) {
+class GeolocalizacionController(vistaParam: Activity) {
     
     companion object {
         private const val TAG = "GeolocalizacionController"
     }
     
-    private val geolocalizacionService: GeolocalizacionService = GeolocalizacionService(activity)
+    // === VISTA (View) ===
+    // La vista con la que interactúa este controlador
+    private val vista: Activity = vistaParam
+    
+    // === MODELO (Model) ===
+    // Los servicios que representan el modelo de datos y lógica de negocio
+    private val geolocalizacionService: GeolocalizacionService = GeolocalizacionService(vista)
     
     /**
      * Verifica si los permisos de ubicación están concedidos
      */
     fun verificarPermisos(): Boolean {
-        val permisosOtorgados = PermisosHelper.verificarPermisosUbicacion(activity)
+        val permisosOtorgados = PermisosHelper.verificarPermisosUbicacion(vista)
         Log.d(TAG, "Permisos de ubicación otorgados: $permisosOtorgados")
         return permisosOtorgados
     }
@@ -33,12 +39,12 @@ class GeolocalizacionController(private val activity: Activity) {
     fun solicitarPermisos() {
         Log.d(TAG, "Solicitando permisos de ubicación")
         
-        if (PermisosHelper.debeExplicarRazonUbicacion(activity)) {
+        if (PermisosHelper.debeExplicarRazonUbicacion(vista)) {
             Log.d(TAG, "Se debe mostrar explicación al usuario")
             // La vista debería mostrar una explicación antes de solicitar permisos
         }
         
-        PermisosHelper.solicitarPermisosUbicacion(activity)
+        PermisosHelper.solicitarPermisosUbicacion(vista)
     }
     
     /**
