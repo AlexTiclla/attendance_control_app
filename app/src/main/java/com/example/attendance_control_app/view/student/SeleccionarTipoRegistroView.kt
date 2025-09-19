@@ -14,7 +14,7 @@ import com.example.attendance_control_app.util.PermisosHelper
  * Actividad para seleccionar el tipo de registro de asistencia
  * Permite al estudiante elegir entre escanear QR o ingresar código manual
  */
-class SeleccionarTipoRegistroActivity : AppCompatActivity() {
+class SeleccionarTipoRegistroView : AppCompatActivity() {
     
     private lateinit var geolocalizacionController: GeolocalizacionController
     
@@ -58,7 +58,7 @@ class SeleccionarTipoRegistroActivity : AppCompatActivity() {
         
         // Verificar ubicación antes de permitir escaneo
         validarUbicacionYProceder { 
-            val intent = Intent(this, ScanQRActivity::class.java)
+            val intent = Intent(this, ScanQRView::class.java)
             startActivity(intent)
         }
     }
@@ -75,7 +75,7 @@ class SeleccionarTipoRegistroActivity : AppCompatActivity() {
         
         // Verificar ubicación antes de permitir registro
         validarUbicacionYProceder {
-            val intent = Intent(this, RegistroManualActivity::class.java)
+            val intent = Intent(this, RegistroManualView::class.java)
             startActivity(intent)
         }
     }

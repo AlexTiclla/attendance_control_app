@@ -10,13 +10,12 @@ import io.github.jan.supabase.postgrest.query.FilterOperator
 import kotlinx.coroutines.*
 import java.text.SimpleDateFormat
 import java.util.*
-import kotlin.random.Random
 
 /**
  * Servicio para el manejo de listas de asistencia
  * Implementa la lógica de negocio relacionada con la gestión de asistencias
  */
-class ListaAsistenciaService {
+class ListaAsistenciaServiceModel {
     
     private lateinit var sharedPreferencesHelper: SharedPreferencesHelper
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())

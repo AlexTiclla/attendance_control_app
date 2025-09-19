@@ -12,13 +12,12 @@ import com.example.attendance_control_app.R
 import com.example.attendance_control_app.controller.AsistenciaController
 import com.example.attendance_control_app.controller.GeolocalizacionController
 import com.google.android.material.textfield.TextInputEditText
-import android.util.Log
 
 /**
  * Actividad para registro manual de asistencia mediante código
  * Implementa el CU2: Registrar Asistencia con Código
  */
-class RegistroManualActivity : AppCompatActivity() {
+class RegistroManualView : AppCompatActivity() {
     
     private lateinit var asistenciaController: AsistenciaController
     private lateinit var geolocalizacionController: GeolocalizacionController

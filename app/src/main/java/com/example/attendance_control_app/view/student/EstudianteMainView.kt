@@ -9,16 +9,16 @@ import androidx.appcompat.app.AlertDialog
 import com.example.attendance_control_app.R
 import com.example.attendance_control_app.controller.EstudianteController
 import com.example.attendance_control_app.controller.GeolocalizacionController
-import com.example.attendance_control_app.view.auth.LoginActivity
+import com.example.attendance_control_app.view.auth.LoginView
 import android.widget.Button
-import com.example.attendance_control_app.view.common.PerfilActivity
+import com.example.attendance_control_app.view.common.PerfilView
 import com.example.attendance_control_app.util.PermisosHelper
 
 /**
  * Actividad principal para estudiantes
  * Implementa la interfaz de usuario para estudiantes siguiendo el patrón MVC
  */
-class EstudianteMainActivity : AppCompatActivity() {
+class EstudianteMainView : AppCompatActivity() {
     
     private lateinit var estudianteController: EstudianteController
     private lateinit var geolocalizacionController: GeolocalizacionController
@@ -69,7 +69,7 @@ class EstudianteMainActivity : AppCompatActivity() {
         Toast.makeText(this, "¡Bienvenido $nombreUsuario!", Toast.LENGTH_SHORT).show()
 
         findViewById<Button>(R.id.btnPerfil).setOnClickListener {
-            startActivity(Intent(this, PerfilActivity::class.java))
+            startActivity(Intent(this, PerfilView::class.java))
         }
         
         findViewById<Button>(R.id.btnCerrarSesion).setOnClickListener {
@@ -125,7 +125,7 @@ class EstudianteMainActivity : AppCompatActivity() {
      */
     private fun abrirPantallaRegistroAsistencia() {
         // Usar el layout existente que tiene los botones QR y Código
-        val intent = Intent(this, SeleccionarTipoRegistroActivity::class.java)
+        val intent = Intent(this, SeleccionarTipoRegistroView::class.java)
         startActivity(intent)
     }
     
@@ -133,7 +133,7 @@ class EstudianteMainActivity : AppCompatActivity() {
      * Abre la pantalla de historial de asistencias
      */
     private fun abrirHistorialAsistencias() {
-        val intent = Intent(this, HistorialEstudianteActivity::class.java)
+        val intent = Intent(this, HistorialEstudianteView::class.java)
         startActivity(intent)
     }
     
@@ -171,7 +171,7 @@ class EstudianteMainActivity : AppCompatActivity() {
      */
     private fun redirigirAlLogin() {
         Log.d("EstudianteMainActivity", "Redirigiendo al login")
-        val intent = Intent(this, LoginActivity::class.java)
+        val intent = Intent(this, LoginView::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         startActivity(intent)
         finish()

@@ -16,7 +16,7 @@ import java.util.*
  * Actividad para crear una nueva lista de asistencia
  * Implementa la interfaz de usuario siguiendo el patrón MVC
  */
-class NuevaListaAsistenciaActivity : AppCompatActivity() {
+class NuevaListaAsistenciaView : AppCompatActivity() {
     
     private lateinit var listaAsistenciaController: ListaAsistenciaController
     
@@ -187,7 +187,7 @@ class NuevaListaAsistenciaActivity : AppCompatActivity() {
                     Toast.makeText(this, "Lista de asistencia creada exitosamente", Toast.LENGTH_SHORT).show()
                     
                     // Navegar a la vista del QR
-                    val intent = Intent(this, VistaQRAsistenciaActivity::class.java)
+                    val intent = Intent(this, QRAsistenciaView::class.java)
                     intent.putExtra("lista_id", listaCreada.id)
                     intent.putExtra("codigo_asistencia", listaCreada.codigoAsistencia)
                     intent.putExtra("url_qr", listaCreada.urlQr)

@@ -2,9 +2,9 @@ package com.example.attendance_control_app.controller
 
 import android.util.Log
 import com.example.attendance_control_app.model.dto.ResultadoAutenticacion
-import com.example.attendance_control_app.model.services.AuthService
+import com.example.attendance_control_app.model.services.AuthServiceModel
 import com.example.attendance_control_app.util.SharedPreferencesHelper
-import com.example.attendance_control_app.view.auth.LoginActivity
+import com.example.attendance_control_app.view.auth.LoginView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -16,20 +16,20 @@ import kotlinx.coroutines.withContext
  * - Tiene una instancia de la vista (LoginActivity)
  * - Tiene una instancia del modelo (AuthService)
  */
-class AuthController(vistaParam: LoginActivity) {
+class AuthController(vistaParam: LoginView) {
     
     // === VISTA (View) ===
     // La vista con la que interactúa este controlador
-    private val vista: LoginActivity = vistaParam
+    private val vista: LoginView = vistaParam
     
     // === MODELO (Model) ===
     // Los servicios que representan el modelo de datos y lógica de negocio
-    private val authService = AuthService()
+    private val authServiceModel = AuthServiceModel()
     private val sharedPreferencesHelper = SharedPreferencesHelper(vista)
     
     init {
         // Inicializar el servicio con el helper de SharedPreferences
-        authService.inicializar(sharedPreferencesHelper)
+        authServiceModel.inicializar(sharedPreferencesHelper)
     }
     
     /**
@@ -61,7 +61,7 @@ class AuthController(vistaParam: LoginActivity) {
                 }
                 
                 // Validar formato del usuario
-                if (!authService.validarFormatoUsuario(usuario)) {
+                if (!authServiceModel.validarFormatoUsuario(usuario)) {
                     val resultado = ResultadoAutenticacion(
                         exitoso = false,
                         usuario = null,
@@ -76,7 +76,7 @@ class AuthController(vistaParam: LoginActivity) {
                 }
                 
                 // Validar formato de la contraseña
-                if (!authService.validarFormatoPassword(password)) {
+                if (!authServiceModel.validarFormatoPassword(password)) {
                     val resultado = ResultadoAutenticacion(
                         exitoso = false,
                         usuario = null,
@@ -91,21 +91,21 @@ class AuthController(vistaParam: LoginActivity) {
                 }
                 
                 // Realizar autenticación
-                val resultado = authService.autenticar(usuario, password)
+                val resultado = authServiceModel.autenticar(usuario, password)
                 
                 // Si la autenticación fue exitosa, crear la sesión
                 if (resultado.exitoso && resultado.usuario != null && 
                     resultado.tipoUsuario != null && resultado.idTipoUsuario != null) {
                     
                     // Generar sesión
-                    val sesion = authService.generarSesion(
+                    val sesion = authServiceModel.generarSesion(
                         resultado.usuario,
                         resultado.tipoUsuario,
                         resultado.idTipoUsuario
                     )
                     
                     // Guardar sesión usando el servicio
-                    authService.guardarSesion(sesion, recordarUsuario, usuario)
+                    authServiceModel.guardarSesion(sesion, recordarUsuario, usuario)
                     
                     Log.i("AuthController", "Login exitoso para ${resultado.tipoUsuario}: $usuario")
                     
@@ -143,7 +143,7 @@ class AuthController(vistaParam: LoginActivity) {
             Log.d("AuthController", "Cerrando sesión del usuario")
             
             // Invalidar sesión en el servicio
-            val invalidacionExitosa = authService.invalidarSesion()
+            val invalidacionExitosa = authServiceModel.invalidarSesion()
             
             Log.i("AuthController", "Sesión cerrada exitosamente")
             invalidacionExitosa
@@ -160,7 +160,7 @@ class AuthController(vistaParam: LoginActivity) {
      */
     fun estaLogueado(): Boolean {
         return try {
-            authService.estaLogueado()
+            authServiceModel.estaLogueado()
         } catch (e: Exception) {
             Log.e("AuthController", "Error al verificar sesión: ${e.message}")
             false
@@ -174,7 +174,7 @@ class AuthController(vistaParam: LoginActivity) {
     fun obtenerTipoUsuarioActual(): String? {
         return try {
             if (estaLogueado()) {
-                authService.obtenerTipoUsuario()
+                authServiceModel.obtenerTipoUsuario()
             } else {
                 null
             }
@@ -191,7 +191,7 @@ class AuthController(vistaParam: LoginActivity) {
     fun obtenerIdUsuarioActual(): Long {
         return try {
             if (estaLogueado()) {
-                authService.obtenerUsuarioId()
+                authServiceModel.obtenerUsuarioId()
             } else {
                 -1L
             }
@@ -208,7 +208,7 @@ class AuthController(vistaParam: LoginActivity) {
     fun obtenerIdTipoUsuarioActual(): Long {
         return try {
             if (estaLogueado()) {
-                authService.obtenerIdTipoUsuario()
+                authServiceModel.obtenerIdTipoUsuario()
             } else {
                 -1L
             }
@@ -225,7 +225,7 @@ class AuthController(vistaParam: LoginActivity) {
     fun obtenerNombreUsuarioActual(): String? {
         return try {
             if (estaLogueado()) {
-                authService.obtenerNombreUsuario()
+                authServiceModel.obtenerNombreUsuario()
             } else {
                 null
             }
@@ -240,7 +240,7 @@ class AuthController(vistaParam: LoginActivity) {
      * @return true si debe mostrar el último usuario guardado
      */
     fun debeRecordarUsuario(): Boolean {
-        return authService.debeRecordarUsuario()
+        return authServiceModel.debeRecordarUsuario()
     }
     
     /**
@@ -249,7 +249,7 @@ class AuthController(vistaParam: LoginActivity) {
      */
     fun obtenerUltimoUsuario(): String? {
         return if (debeRecordarUsuario()) {
-            authService.obtenerUltimoUsuario()
+            authServiceModel.obtenerUltimoUsuario()
         } else {
             null
         }

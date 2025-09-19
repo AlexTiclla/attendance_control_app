@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
 /**
  * Servicio para manejar lógica de negocio de asistencia
  */
-class AsistenciaService(private val asistenciaDAO: AsistenciaDAOFuncional) {
+class AsistenciaServiceModel(private val asistenciaDAO: AsistenciaDAOFuncional) {
     
     companion object {
         private const val TAG = "AsistenciaService"
@@ -72,7 +72,6 @@ class AsistenciaService(private val asistenciaDAO: AsistenciaDAOFuncional) {
     ): ResultadoAsistencia {
         return withContext(Dispatchers.IO) {
             try {
-                /
                 // Verificar si ya registró asistencia
                 val yaRegistro = asistenciaDAO.verificarAsistenciaExistente(
                     estudianteId, 

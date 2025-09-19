@@ -16,7 +16,7 @@ import java.util.*
  * Servicio de autenticación que maneja la lógica de negocio para login y logout
  * Implementa las validaciones de seguridad y generación de sesiones
  */
-class AuthService {
+class AuthServiceModel {
     
     private val usuarioDAO = UsuarioDAO()
     private lateinit var sharedPreferencesHelper: SharedPreferencesHelper

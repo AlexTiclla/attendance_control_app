@@ -7,15 +7,15 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.attendance_control_app.R
 import com.example.attendance_control_app.controller.DocenteController
-import com.example.attendance_control_app.view.auth.LoginActivity
+import com.example.attendance_control_app.view.auth.LoginView
 import android.widget.Button
-import com.example.attendance_control_app.view.common.PerfilActivity
+import com.example.attendance_control_app.view.common.PerfilView
 
 /**
  * Actividad principal para docentes
  * Implementa la interfaz de usuario para docentes siguiendo el patrón MVC
  */
-class DocenteMainActivity : AppCompatActivity() {
+class DocenteMainView : AppCompatActivity() {
     
     private lateinit var docenteController: DocenteController
     
@@ -62,15 +62,15 @@ class DocenteMainActivity : AppCompatActivity() {
 
         // Configurar listeners de los botones
         findViewById<Button>(R.id.btnNuevaLista).setOnClickListener {
-            startActivity(Intent(this, NuevaListaAsistenciaActivity::class.java))
+            startActivity(Intent(this, NuevaListaAsistenciaView::class.java))
         }
         
         findViewById<Button>(R.id.btnHistorial).setOnClickListener {
-            startActivity(Intent(this, HistorialAsistenciaActivity::class.java))
+            startActivity(Intent(this, HistorialAsistenciaView::class.java))
         }
         
         findViewById<Button>(R.id.btnPerfil).setOnClickListener {
-            startActivity(Intent(this, PerfilActivity::class.java))
+            startActivity(Intent(this, PerfilView::class.java))
         }
         
         findViewById<Button>(R.id.btnCerrarSesion).setOnClickListener {
@@ -83,7 +83,7 @@ class DocenteMainActivity : AppCompatActivity() {
      */
     private fun redirigirAlLogin() {
         Log.d("DocenteMainActivity", "Redirigiendo al login")
-        val intent = Intent(this, LoginActivity::class.java)
+        val intent = Intent(this, LoginView::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         startActivity(intent)
         finish()

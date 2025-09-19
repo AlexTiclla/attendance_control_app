@@ -14,11 +14,14 @@ config:
   look: classic
 ---
 classDiagram
-    class LoginActivity {
+    class LoginView {
         -txtUsuario: EditText
         -txtPassword: EditText
         -btnLogin: Button
         -progressBar: ProgressBar
+        -chkRecordarUsuario: CheckBox
+        -lblTipoUsuario: TextView
+        -authController: AuthController
         +onCreate(savedInstanceState: Bundle)
         +onStart()
         +introducirCredenciales(usuario: String, password: String): void
@@ -26,38 +29,72 @@ classDiagram
         -mostrarError(mensaje: String): void
         -mostrarProgressBar(visible: boolean): void
         -redirigirSegunTipoUsuario(tipoUsuario: String): void
+        -cargarUltimoUsuario(): void
+        -configurarEventos(): void
     }
     class AuthController {
-
-        +AuthController(vista: LoginActivity)
-        +validarLogin(usuario: String, password: String): ResultadoAutenticacion
+        -vista: LoginView
+        -authServiceModel: AuthServiceModel
+        -sharedPreferencesHelper: SharedPreferencesHelper
+        +AuthController(vista: LoginView)
+        +validarLogin(usuario: String, password: String, recordarUsuario: Boolean): ResultadoAutenticacion
+        +estaLogueado(): Boolean
+        +validarSesionActual(): Boolean
+        +obtenerTipoUsuarioActual(): String?
         -manejarErrorAutenticacion(error: Exception): ResultadoAutenticacion
     }
-    class AuthService {
-        -supabase: SupabaseClient
-        +AuthService(usuarioDAO: UsuarioDAO)
-        +autenticar(usuario: String, password: String): ResultadoAutenticacion
-        -manejarRespuestaSupabase(response: Response): ResultadoAutenticacion
+    class AuthServiceModel {
+        -usuarioDAO: UsuarioDAO
+        -sharedPreferencesHelper: SharedPreferencesHelper
+        +AuthServiceModel()
+        +inicializar(sharedPreferencesHelper: SharedPreferencesHelper): void
+        +autenticar(nombreUsuario: String, password: String): ResultadoAutenticacion
+        +estaLogueado(): Boolean
+        +invalidarSesion(): Boolean
+        +obtenerUsuarioId(): Long
+        +obtenerTipoUsuario(): String?
+        +obtenerIdTipoUsuario(): Long
+        +obtenerNombreUsuario(): String?
         -generarSesion(usuario: Usuario): Sesion
+        -encriptarPassword(password: String): String
     }
     class UsuarioDAO {
         -supabase: SupabaseClient
+        +UsuarioDAO()
         +buscarUsuario(nombreUsuario: String): Usuario?
         +buscarUsuarioPorId(id: Long): Usuario?
         +buscarUsuarioPorCorreo(correo: String): Usuario?
+        +actualizarUsuario(id: Long, nuevosDatos: Map<String, Any>): Int
+        -buscarEstudiantePorRegistro(registro: String): Estudiante?
+        -buscarDocentePorCodigo(codigo: String): Docente?
         -mapearJsonAUsuario(jsonData: JsonObject): Usuario
+    }
+    class SharedPreferencesHelper {
+        -context: Context
+        +SharedPreferencesHelper(context: Context)
+        +guardarDato(clave: String, valor: String): void
+        +obtenerDato(clave: String): String?
+        +eliminarDato(clave: String): void
+        +obtenerUsuarioId(): Long
+        +obtenerTipoUsuario(): String?
+        +obtenerIdTipoUsuario(): Long
+        +obtenerNombreUsuario(): String?
+        +cerrarSesion(): void
+        +limpiarTodo(): void
     }
     class SupabaseClient {
         -API_URL: String
         -API_KEY: String
+        +client: SupabaseClient
         +from(tabla: String): QueryBuilder
         +rpc(funcion: String, parametros: Map<String, Any>): Response
         +auth: GotrueClient
     }
 
-    AuthController --> LoginActivity : tiene instancia
-    AuthController --> AuthService : tiene instancia
-    AuthService --> UsuarioDAO : tiene instancia
+    AuthController --> LoginView : tiene instancia
+    AuthController --> AuthServiceModel : tiene instancia
+    AuthController --> SharedPreferencesHelper : tiene instancia
+    AuthServiceModel --> UsuarioDAO : tiene instancia
     UsuarioDAO --> SupabaseClient : usa
 
 ```
@@ -72,53 +109,83 @@ config:
   look: classic
 ---
 classDiagram
-    class EstudianteMainActivity {
+    class EstudianteMainView {
         -btnCerrarSesion: Button
+        -estudianteController: EstudianteController
+        -geolocalizacionController: GeolocalizacionController
         +onCreate(savedInstanceState: Bundle)
         +onStart()
         -cerrarSesionYRedirigir(): void
+        -configurarInterfaz(): void
+        -verificarPermisos(): void
+        -solicitarPermisos(): void
+        +onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray): void
     }
-    class DocenteMainActivity {
+    class DocenteMainView {
         -btnCerrarSesion: Button
+        -docenteController: DocenteController
         +onCreate(savedInstanceState: Bundle)
         +onStart()
         -cerrarSesionYRedirigir(): void
+        -configurarInterfaz(): void
     }
     class EstudianteController {
-
-        +EstudianteController(vista: EstudianteMainActivity)
+        -vista: EstudianteMainView
+        -authServiceModel: AuthServiceModel
+        -sharedPreferencesHelper: SharedPreferencesHelper
+        +EstudianteController(vista: EstudianteMainView)
         +cerrarSesion(): boolean
         +estaLogueado(): boolean
         +validarSesionActual(): boolean
+        +obtenerTipoUsuarioActual(): String?
+        +obtenerNombreUsuarioActual(): String?
     }
     class DocenteController {
-
-        +DocenteController(vista: DocenteMainActivity)
+        -vista: DocenteMainView
+        -authServiceModel: AuthServiceModel
+        -sharedPreferencesHelper: SharedPreferencesHelper
+        +DocenteController(vista: DocenteMainView)
         +cerrarSesion(): boolean
         +estaLogueado(): boolean
         +validarSesionActual(): boolean
+        +obtenerTipoUsuarioActual(): String?
+        +obtenerNombreUsuarioActual(): String?
     }
-    class AuthService {
-
-        +AuthService()
-        +invalidarSesion(): boolean
+    class AuthServiceModel {
+        -usuarioDAO: UsuarioDAO
+        -sharedPreferencesHelper: SharedPreferencesHelper
+        +AuthServiceModel()
         +inicializar(sharedPreferencesHelper: SharedPreferencesHelper): void
+        +invalidarSesion(): boolean
+        +estaLogueado(): Boolean
+        +obtenerUsuarioId(): Long
+        +obtenerTipoUsuario(): String?
+        +obtenerIdTipoUsuario(): Long
+        +obtenerNombreUsuario(): String?
         -eliminarTokens(): void
         -limpiarDatosSesion(): void
     }
     class SharedPreferencesHelper {
+        -context: Context
+        +SharedPreferencesHelper(context: Context)
         +guardarDato(clave: String, valor: String): void
         +obtenerDato(clave: String): String?
         +eliminarDato(clave: String): void
+        +obtenerUsuarioId(): Long
+        +obtenerTipoUsuario(): String?
+        +obtenerIdTipoUsuario(): Long
+        +obtenerNombreUsuario(): String?
         +cerrarSesion(): void
         +limpiarTodo(): void
     }
 
-    EstudianteController --> EstudianteMainActivity : tiene instancia
-    EstudianteController --> AuthService : tiene instancia
-    DocenteController --> DocenteMainActivity : tiene instancia
-    DocenteController --> AuthService : tiene instancia
-    AuthService --> SharedPreferencesHelper : tiene instancia
+    EstudianteController --> EstudianteMainView : tiene instancia
+    EstudianteController --> AuthServiceModel : tiene instancia
+    EstudianteController --> SharedPreferencesHelper : tiene instancia
+    DocenteController --> DocenteMainView : tiene instancia
+    DocenteController --> AuthServiceModel : tiene instancia
+    DocenteController --> SharedPreferencesHelper : tiene instancia
+    AuthServiceModel --> SharedPreferencesHelper : tiene instancia
 ```
 
 ## CU1: Acceder Permisos de Geolocalización
@@ -131,39 +198,56 @@ config:
   look: classic
 ---
 classDiagram
-    class EstudianteMainActivity {
+    class EstudianteMainView {
         -PERMISSION_REQUEST_CODE: Int
+        -geolocalizacionController: GeolocalizacionController
         +onCreate(savedInstanceState: Bundle)
         +onStart()
         -verificarPermisos(): void
         -solicitarPermisos(): void
-        +onRequestPermissionsResult(requestCode: Int, permissions: Array~String~, grantResults: IntArray): void
+        +onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray): void
         -manejarResultadoPermisos(grantResults: IntArray): void
+        -configurarInterfaz(): void
     }
     class GeolocalizacionController {
-
-        +GeolocalizacionController(vista: EstudianteMainActivity)
+        -vista: Activity
+        -geolocalizacionServiceModel: GeolocalizacionServiceModel
+        +GeolocalizacionController(vista: Activity)
         +verificarPermisos(): Boolean
         +solicitarPermisos(): void
-        +manejarResultadoPermisos(grantResults: IntArray): void
-    }
-    class GeolocalizacionService {
-        -locationManager: LocationManager
-        +verificarPermisos(): Boolean
+        +manejarResultadoPermisos(grantResults: IntArray): Boolean
         +obtenerUbicacionActual(): Location?
-        -iniciarActualizacionesUbicacion(): void
-        -detenerActualizacionesUbicacion(): void
+        +validarUbicacionParaAsistencia(): ResultadoValidacionUbicacion
+        +puedeObtenerUbicacion(): Boolean
+        +detenerActualizacionesUbicacion(): void
+    }
+    class GeolocalizacionServiceModel {
+        -context: Context
+        -locationManager: LocationManager?
+        -isGPSEnabled: Boolean
+        -isNetworkEnabled: Boolean
+        -canGetLocation: Boolean
+        -location: Location?
+        +GeolocalizacionServiceModel(context: Context)
+        +obtenerUbicacionActual(): Location?
+        +validarUbicacionEnRango(ubicacionActual: Location): Boolean
+        +calcularDistancia(ubicacion1: Location, ubicacion2: Location): Float
+        +puedeObtenerUbicacion(): Boolean
+        +detenerActualizacionesUbicacion(): void
         +onLocationChanged(location: Location): void
+        -inicializarLocationManager(): void
     }
     class PermisosHelper {
-        +verificarPermiso(context: Context, permiso: String): Boolean
-        +solicitarPermiso(activity: Activity, permiso: String, requestCode: Int): void
-        +debeExplicarRazon(activity: Activity, permiso: String): Boolean
+        +verificarPermisosUbicacion(context: Context): Boolean
+        +solicitarPermisosUbicacion(activity: Activity): void
+        +debeExplicarRazonUbicacion(activity: Activity): Boolean
+        -verificarPermiso(context: Context, permiso: String): Boolean
+        -solicitarPermiso(activity: Activity, permiso: String, requestCode: Int): void
     }
 
-    GeolocalizacionController --> EstudianteMainActivity : tiene instancia
-    GeolocalizacionController --> GeolocalizacionService : tiene instancia
-    GeolocalizacionController --> PermisosHelper : tiene instancia
+    GeolocalizacionController --> EstudianteMainView : tiene instancia
+    GeolocalizacionController --> GeolocalizacionServiceModel : tiene instancia
+    GeolocalizacionController --> PermisosHelper : usa
 ```
 
 ## CU2: Registrar Asistencia con Código
@@ -176,48 +260,71 @@ config:
   look: classic
 ---
 classDiagram
-    class RegistroManualActivity {
-        -txtCodigo: EditText
+    class RegistroManualView {
+        -txtCodigo: TextInputEditText
         -btnRegistrar: Button
         -progressBar: ProgressBar
+        -lblEstado: TextView
+        -lblUbicacion: TextView
+        -asistenciaController: AsistenciaController
+        -geolocalizacionController: GeolocalizacionController
         +onCreate(savedInstanceState: Bundle)
         +onStart()
         -registrarAsistencia(codigo: String): void
         -validarCodigo(codigo: String): boolean
         -mostrarError(mensaje: String): void
         -mostrarExito(mensaje: String): void
+        -inicializarVistas(): void
+        -configurarInterfaz(): void
+        -verificarUbicacion(): void
     }
     class AsistenciaController {
-        -vista: RegistroManualActivity
-        -asistenciaService: AsistenciaService
-        -geolocalizacionService: GeolocalizacionService
-        +AsistenciaController(vista: RegistroManualActivity)
-        +registrarAsistenciaManual(codigo: String, idEstudiante: Long): ResultadoAsistencia
+        -vista: Activity
+        -asistenciaServiceModel: AsistenciaServiceModel
+        -geolocalizacionServiceModel: GeolocalizacionServiceModel
+        -sharedPreferencesHelper: SharedPreferencesHelper
+        +AsistenciaController(vista: Activity)
+        +registrarAsistenciaManual(codigo: String, onResult: (ResultadoAsistencia) -> Unit): void
+        +registrarAsistenciaQR(datosQR: DatosQR, onResult: (ResultadoAsistencia) -> Unit): void
         -validarCodigoFormato(codigo: String): boolean
+        -obtenerIdEstudianteActual(): Long
     }
-    class AsistenciaService {
-        -asistenciaDAO: AsistenciaDAO
-        +AsistenciaService(asistenciaDAO: AsistenciaDAO)
+    class AsistenciaServiceModel {
+        -asistenciaDAO: AsistenciaDAOFuncional
+        +AsistenciaServiceModel(asistenciaDAO: AsistenciaDAOFuncional)
         +validarCodigo(codigo: String): ListaAsistencia?
         +validarUbicacion(ubicacionActual: Location, ubicacionClase: Location): boolean
         +registrarAsistencia(idEstudiante: Long, listaAsistencia: ListaAsistencia): boolean
         -calcularDistancia(ubicacion1: Location, ubicacion2: Location): Float
+        -validarHorarioLista(lista: ListaAsistencia): Boolean
     }
-    class GeolocalizacionService {
+    class GeolocalizacionServiceModel {
+        -context: Context
+        +GeolocalizacionServiceModel(context: Context)
         +obtenerUbicacionActual(): Location?
-        +validarUbicacionEnRango(ubicacionActual: Location, ubicacionClase: Location, radioPermitido: Float): boolean
+        +validarUbicacionEnRango(ubicacionActual: Location): Boolean
+        +calcularDistancia(ubicacion1: Location, ubicacion2: Location): Float
     }
-    class AsistenciaDAO {
+    class AsistenciaDAOFuncional {
         -supabase: SupabaseClient
+        +AsistenciaDAOFuncional()
         +buscarListaPorCodigo(codigo: String): ListaAsistencia?
         +guardarDetalleLista(detalle: DetalleLista): Long
         +actualizarContadorAsistencia(idLista: Long): void
+        +buscarListaPorId(id: Long): ListaAsistencia?
     }
-    RegistroManualActivity --> AsistenciaController
-    AsistenciaController --> RegistroManualActivity : tiene instancia
-    AsistenciaController --> AsistenciaService : tiene instancia
-    AsistenciaController --> GeolocalizacionService : tiene instancia
-    AsistenciaService --> AsistenciaDAO : tiene instancia
+    class SharedPreferencesHelper {
+        -context: Context
+        +SharedPreferencesHelper(context: Context)
+        +obtenerUsuarioId(): Long
+        +obtenerTipoUsuario(): String?
+    }
+
+    AsistenciaController --> RegistroManualView : tiene instancia
+    AsistenciaController --> AsistenciaServiceModel : tiene instancia
+    AsistenciaController --> GeolocalizacionServiceModel : tiene instancia
+    AsistenciaController --> SharedPreferencesHelper : tiene instancia
+    AsistenciaServiceModel --> AsistenciaDAOFuncional : tiene instancia
 ```
 
 ## CU3: Actualizar Información de Perfil
@@ -230,7 +337,7 @@ config:
   look: classic
 ---
 classDiagram
-    class PerfilActivity {
+    class PerfilView {
         -txtNombre: EditText
         -txtApellido: EditText
         -txtTelefono: EditText
@@ -238,6 +345,7 @@ classDiagram
         -btnGuardar: Button
         -progressBar: ProgressBar
         -btnVolver: Button
+        -perfilController: PerfilController
         +onCreate(savedInstanceState: Bundle)
         +onStart()
         -cargarDatosUsuario(): void
@@ -246,42 +354,56 @@ classDiagram
         +mostrarError(mensaje: String): void
         +mostrarExito(mensaje: String): void
         -mostrarProgressBar(visible: boolean): void
+        -inicializarVistas(): void
+        -configurarEventos(): void
     }
     class PerfilController {
-
-        +PerfilController(vista: PerfilActivity)
+        -vista: PerfilView
+        -perfilServiceModel: PerfilServiceModel
+        -sharedPreferencesHelper: SharedPreferencesHelper
+        +PerfilController(vista: PerfilView)
         +obtenerPerfilUsuario(): Usuario?
-        +actualizarPerfil(nuevosDatos: Map~String, Any~): ResultadoActualizacion
+        +actualizarPerfil(nuevosDatos: Map<String, Any>): ResultadoActualizacion
         -manejarErrorActualizacion(error: Exception): ResultadoActualizacion
     }
-    class PerfilService {
-
-        +PerfilService()
+    class PerfilServiceModel {
+        -usuarioDAO: UsuarioDAO
+        -sharedPreferencesHelper: SharedPreferencesHelper
+        +PerfilServiceModel()
         +inicializar(sharedPreferencesHelper: SharedPreferencesHelper): void
         +obtenerUsuario(idUsuario: Long): Usuario?
-        +validarDatos(nuevosDatos: Map~String, Any~): boolean
-        +actualizarUsuario(idUsuario: Long, nuevosDatos: Map~String, Any~): boolean
+        +validarDatos(nuevosDatos: Map<String, Any>): boolean
+        +actualizarUsuario(idUsuario: Long, nuevosDatos: Map<String, Any>): boolean
         +obtenerNombreCompleto(idUsuario: Long): String?
     }
     class UsuarioDAO {
         -supabase: SupabaseClient
+        +UsuarioDAO()
         +buscarUsuarioPorId(id: Long): Usuario?
         +actualizarUsuario(id: Long, nuevosDatos: Map<String, Any>): Int
+        +buscarUsuario(nombreUsuario: String): Usuario?
+        +buscarUsuarioPorCorreo(correo: String): Usuario?
     }
     class SharedPreferencesHelper {
+        -context: Context
+        +SharedPreferencesHelper(context: Context)
         +obtenerUsuarioId(): Long
         +actualizarNombreUsuario(nuevoNombre: String): void
         +obtenerTipoUsuario(): String?
+        +obtenerIdTipoUsuario(): Long
+        +obtenerNombreUsuario(): String?
+        +guardarDato(clave: String, valor: String): void
+        +obtenerDato(clave: String): String?
     }
     class ResultadoActualizacion {
         +exitoso: Boolean
         +mensaje: String?
     }
 
-    PerfilController --> PerfilActivity : tiene instancia
-    PerfilController --> PerfilService : tiene instancia
-    PerfilService --> UsuarioDAO : tiene instancia
-    PerfilService --> SharedPreferencesHelper : tiene instancia
+    PerfilController --> PerfilView : tiene instancia
+    PerfilController --> PerfilServiceModel : tiene instancia
+    PerfilServiceModel --> UsuarioDAO : tiene instancia
+    PerfilServiceModel --> SharedPreferencesHelper : tiene instancia
     PerfilController --> ResultadoActualizacion : crea
 ```
 
@@ -295,10 +417,11 @@ config:
   look: classic
 ---
 classDiagram
-    class ScanQRActivity {
+    class ScanQRView {
         -surfaceView: SurfaceView
         -barcodeDetector: BarcodeDetector
         -cameraSource: CameraSource
+        -qrController: QRController
         +onCreate(savedInstanceState: Bundle)
         +onResume()
         +onPause()
@@ -306,35 +429,52 @@ classDiagram
         -procesarCodigoQR(codigoQR: String): void
         -mostrarError(mensaje: String): void
         -mostrarExito(mensaje: String): void
+        -configurarInterfaz(): void
+        -inicializarVistas(): void
     }
     class QRController {
-        -vista: ScanQRActivity
-        -qrService: QRService
+        -vista: Activity
+        -qrServiceModel: QRServiceModel
         -asistenciaController: AsistenciaController
-        +QRController(vista: ScanQRActivity)
-        +iniciarCamara(): boolean
+        +QRController(vista: Activity)
         +procesarQR(codigoQR: String): DatosQR?
-        +registrarAsistenciaQR(datosQR: DatosQR, idEstudiante: Long): ResultadoAsistencia
+        +registrarAsistenciaQR(datosQR: DatosQR, onResult: (ResultadoAsistencia) -> Unit): void
+        +validarFormatoQR(codigoQR: String): Boolean
+        +generarQR(url: String, callback: (Bitmap?) -> Unit): void
+        +descargarQR(url: String, nombreArchivo: String, callback: (Boolean) -> Unit): void
     }
-    class QRService {
+    class QRServiceModel {
+        +QRServiceModel()
         +decodificarQR(codigoQR: String): DatosQR?
+        +validarExpiracion(datosQR: DatosQR): Boolean
+        +generarQR(url: String, callback: (Bitmap?) -> Unit): void
+        +descargarQR(url: String, nombreArchivo: String, callback: (Boolean) -> Unit): void
         -validarFormatoQR(datos: String): boolean
         -desencriptarDatos(datosEncriptados: String): String
     }
     class AsistenciaController {
-        -asistenciaService: AsistenciaService
-        +AsistenciaController(asistenciaService: AsistenciaService)
-        +registrarAsistenciaQR(datosQR: DatosQR, idEstudiante: Long): ResultadoAsistencia
+        -vista: Activity
+        -asistenciaServiceModel: AsistenciaServiceModel
+        -geolocalizacionServiceModel: GeolocalizacionServiceModel
+        -sharedPreferencesHelper: SharedPreferencesHelper
+        +AsistenciaController(vista: Activity)
+        +registrarAsistenciaQR(datosQR: DatosQR, onResult: (ResultadoAsistencia) -> Unit): void
+        +registrarAsistenciaManual(codigo: String, onResult: (ResultadoAsistencia) -> Unit): void
+        -obtenerIdEstudianteActual(): Long
     }
-    class AsistenciaService {
-        +validarAsistencia(datosQR: DatosQR, ubicacionActual: Location): boolean
+    class AsistenciaServiceModel {
+        -asistenciaDAO: AsistenciaDAOFuncional
+        +AsistenciaServiceModel(asistenciaDAO: AsistenciaDAOFuncional)
+        +validarCodigo(codigo: String): ListaAsistencia?
+        +validarUbicacion(ubicacionActual: Location, ubicacionClase: Location): boolean
         +registrarAsistencia(idEstudiante: Long, listaAsistencia: ListaAsistencia): boolean
+        -calcularDistancia(ubicacion1: Location, ubicacion2: Location): Float
     }
-    ScanQRActivity --> QRController
-    QRController --> ScanQRActivity : tiene instancia
-    QRController --> QRService : tiene instancia
+
+    QRController --> ScanQRView : tiene instancia
+    QRController --> QRServiceModel : tiene instancia
     QRController --> AsistenciaController : tiene instancia
-    AsistenciaController --> AsistenciaService : tiene instancia
+    AsistenciaController --> AsistenciaServiceModel : tiene instancia
 ```
 
 ## CU5: Visualizar Historial de Asistencia Propio
@@ -347,43 +487,61 @@ config:
   look: classic
 ---
 classDiagram
-    class HistorialEstudianteActivity {
-        -recyclerView: RecyclerView
-        -adapter: HistorialAdapter
-        -spinnerFiltro: Spinner
-        -btnFiltrar: Button
+    class HistorialEstudianteView {
+        -recyclerHistorial: RecyclerView
+        -historialAdapter: HistorialAdapter
+        -swipeRefresh: SwipeRefreshLayout
+        -layoutVacio: View
+        -progressBar: ProgressBar
+        -historialController: HistorialController
+        -historialCompleto: List<DetalleAsistenciaCompleto>
         +onCreate(savedInstanceState: Bundle)
         +onStart()
         -cargarHistorial(): void
-        -aplicarFiltros(filtros: Map~String, Any~): void
+        -aplicarFiltros(filtros: Map<String, Any>): void
         -mostrarError(mensaje: String): void
+        -inicializarVistas(): void
+        -configurarInterfaz(): void
+        -mostrarHistorial(historial: List<DetalleAsistenciaCompleto>): void
     }
     class HistorialController {
-        -vista: HistorialEstudianteActivity
-        -asistenciaService: AsistenciaService
-        +HistorialController(vista: HistorialEstudianteActivity)
-        +obtenerHistorialEstudiante(idEstudiante: Long): List~HistorialItem~
-        +filtrarHistorial(historial: List~HistorialItem~, filtros: Map~String, Any~): List~HistorialItem~
+        -vista: HistorialEstudianteView
+        -asistenciaServiceModel: AsistenciaServiceModel
+        -sharedPreferencesHelper: SharedPreferencesHelper
+        +HistorialController(vista: HistorialEstudianteView)
+        +obtenerHistorialEstudiante(onResult: (List<DetalleAsistenciaCompleto>) -> Unit, onError: (String) -> Unit): void
+        +filtrarPorFecha(historial: List<DetalleAsistenciaCompleto>, fechaInicio: String?, fechaFin: String?): List<DetalleAsistenciaCompleto>
+        +filtrarPorMateria(historial: List<DetalleAsistenciaCompleto>, materia: String?): List<DetalleAsistenciaCompleto>
     }
-    class AsistenciaService {
-        -asistenciaDAO: AsistenciaDAO
-        +AsistenciaService(asistenciaDAO: AsistenciaDAO)
-        +buscarAsistenciasPorEstudiante(idEstudiante: Long): List~DetalleAsistencia~
-        +obtenerInformacionCompleta(detalles: List~DetalleAsistencia~): List~HistorialItem~
-        +filtrarPorFecha(historial: List~HistorialItem~, fechaInicio: Date, fechaFin: Date): List~HistorialItem~
-        +filtrarPorMateria(historial: List~HistorialItem~, idMateria: Long): List~HistorialItem~
+    class AsistenciaServiceModel {
+        -asistenciaDAO: AsistenciaDAOFuncional
+        +AsistenciaServiceModel(asistenciaDAO: AsistenciaDAOFuncional)
+        +buscarAsistenciasPorEstudiante(idEstudiante: Long): List<DetalleAsistenciaCompleto>
+        +buscarEstudiantePorUsuarioId(usuarioId: Long): Estudiante?
+        +obtenerInformacionCompleta(detalles: List<DetalleAsistencia>): List<DetalleAsistenciaCompleto>
+        +filtrarPorFecha(historial: List<DetalleAsistenciaCompleto>, fechaInicio: String?, fechaFin: String?): List<DetalleAsistenciaCompleto>
+        +filtrarPorMateria(historial: List<DetalleAsistenciaCompleto>, materia: String?): List<DetalleAsistenciaCompleto>
     }
-    class AsistenciaDAO {
+    class AsistenciaDAOFuncional {
         -supabase: SupabaseClient
-        +obtenerDetallesPorEstudiante(idEstudiante: Long): List~DetalleLista~
-        +obtenerListasAsistencia(idsListas: List~Long~): List~ListaAsistencia~
-        +obtenerGrupos(idsGrupos: List~Long~): List~Grupo~
-        +obtenerMaterias(idsMaterias: List~Long~): List~Materia~
+        +AsistenciaDAOFuncional()
+        +obtenerDetallesPorEstudiante(idEstudiante: Long): List<DetalleLista>
+        +obtenerListasAsistencia(idsListas: List<Long>): List<ListaAsistencia>
+        +obtenerGrupos(idsGrupos: List<Long>): List<Grupo>
+        +obtenerMaterias(idsMaterias: List<Long>): List<Materia>
+        +buscarEstudiantePorUsuarioId(usuarioId: Long): Estudiante?
     }
-    HistorialEstudianteActivity --> HistorialController
-    HistorialController --> HistorialEstudianteActivity : tiene instancia
-    HistorialController --> AsistenciaService : tiene instancia
-    AsistenciaService --> AsistenciaDAO : tiene instancia
+    class SharedPreferencesHelper {
+        -context: Context
+        +SharedPreferencesHelper(context: Context)
+        +obtenerUsuarioId(): Long
+        +obtenerTipoUsuario(): String?
+    }
+
+    HistorialController --> HistorialEstudianteView : tiene instancia
+    HistorialController --> AsistenciaServiceModel : tiene instancia
+    HistorialController --> SharedPreferencesHelper : tiene instancia
+    AsistenciaServiceModel --> AsistenciaDAOFuncional : tiene instancia
 ```
 
 ## CU8: Generar QR
@@ -396,54 +554,76 @@ config:
   look: classic
 ---
 classDiagram
-    class GenerarQRActivity {
-        -spinnerGrupo: Spinner
-        -txtFecha: EditText
-        -txtHoraInicio: EditText
-        -txtHoraFin: EditText
-        -btnGenerar: Button
+    class QRAsistenciaView {
+        -lblEstado: TextView
+        -lblInfoGrupo: TextView
+        -lblInfoMateria: TextView
+        -lblInfoFecha: TextView
+        -lblInfoHorario: TextView
+        -lblCodigo: TextView
         -imgQR: ImageView
+        -lblContadorAsistencias: TextView
+        -btnVerAsistencia: Button
+        -btnDescargarQR: Button
+        -btnFinalizarLista: Button
+        -btnVolver: Button
+        -qrController: QRController
+        -listaAsistenciaController: ListaAsistenciaController
+        -listaId: Long
+        -codigoAsistencia: String
+        -urlQr: String
         +onCreate(savedInstanceState: Bundle)
-        -cargarGrupos(): void
         -generarQR(): void
-        -validarCampos(): boolean
-        -mostrarError(mensaje: String): void
-        -mostrarQR(imagenQR: Bitmap): void
-    }
-    class AsistenciaController {
-
-        +AsistenciaController(vista: GenerarQRActivity)
-        +obtenerGruposDocente(idDocente: Long): List~Grupo~
-        +crearListaAsistencia(datosLista: DatosListaAsistencia, idDocente: Long): ListaAsistencia?
+        -cargarDatosLista(): void
+        -configurarInterfaz(): void
+        -inicializarComponentes(): void
+        -configurarListeners(): void
+        -iniciarActualizacionAutomatica(): void
     }
     class QRController {
-
-        +QRController(vista: GenerarQRActivity)
-        +generarQR(idLista: Long, datosLista: DatosListaAsistencia): Bitmap?
+        -vista: Activity
+        -qrServiceModel: QRServiceModel
+        -asistenciaController: AsistenciaController
+        +QRController(vista: Activity)
+        +generarQR(url: String, callback: (Bitmap?) -> Unit): void
+        +descargarQR(url: String, nombreArchivo: String, callback: (Boolean) -> Unit): void
+        +procesarQR(codigoQR: String): DatosQR?
+        +validarFormatoQR(codigoQR: String): Boolean
     }
-    class AsistenciaService {
-
-        +AsistenciaService(asistenciaDAO: AsistenciaDAO)
-        +obtenerGruposPorDocente(idDocente: Long): List~Grupo~
-        +validarDatosLista(datosLista: DatosListaAsistencia): boolean
-        +guardarListaAsistencia(datosLista: DatosListaAsistencia): Long
+    class ListaAsistenciaController {
+        -vista: Any
+        -authServiceModel: AuthServiceModel
+        -listaAsistenciaServiceModel: ListaAsistenciaServiceModel
+        -sharedPreferencesHelper: SharedPreferencesHelper
+        +ListaAsistenciaController(vista: QRAsistenciaView)
+        +validarSesionDocente(): Boolean
+        +obtenerGruposPorDocente(idDocente: Long): List<Grupo>
+        +crearListaAsistencia(datosLista: DatosListaAsistencia, idDocente: Long): ListaAsistencia?
+        +obtenerDatosLista(idLista: Long): ListaAsistencia?
     }
-    class QRService {
-        +crearDatosQR(idLista: Long, datosLista: DatosListaAsistencia): String
-        +generarImagenQR(datosQR: String): Bitmap
-        -encriptarDatos(datos: String): String
+    class QRServiceModel {
+        +QRServiceModel()
+        +generarQR(url: String, callback: (Bitmap?) -> Unit): void
+        +descargarQR(url: String, nombreArchivo: String, callback: (Boolean) -> Unit): void
+        +generarContenidoQR(listaId: Long, fecha: String, grupoId: Long): String
+        +decodificarQR(codigoQR: String): DatosQR?
+        +validarExpiracion(datosQR: DatosQR): Boolean
     }
-    class AsistenciaDAO {
+    class ListaAsistenciaServiceModel {
+        -sharedPreferencesHelper: SharedPreferencesHelper
         -supabase: SupabaseClient
-        +obtenerGruposPorDocente(idDocente: Long): List~Grupo~
-        +insertarListaAsistencia(nuevaLista: ListaAsistencia): Long
+        +ListaAsistenciaServiceModel()
+        +inicializar(preferencesHelper: SharedPreferencesHelper): void
+        +obtenerGruposPorDocente(docenteId: Long, callback: (List<Grupo>?) -> Unit): void
+        +crearListaAsistencia(datosLista: DatosListaAsistencia, callback: (Long?) -> Unit): void
+        +obtenerDatosLista(idLista: Long, callback: (ListaAsistencia?) -> Unit): void
     }
 
-    AsistenciaController --> GenerarQRActivity : tiene instancia
-    AsistenciaController --> AsistenciaService : tiene instancia
-    QRController --> GenerarQRActivity : tiene instancia
-    QRController --> QRService : tiene instancia
-    AsistenciaService --> AsistenciaDAO : tiene instancia
+    QRController --> QRAsistenciaView : tiene instancia
+    QRController --> QRServiceModel : tiene instancia
+    ListaAsistenciaController --> QRAsistenciaView : tiene instancia
+    ListaAsistenciaController --> ListaAsistenciaServiceModel : tiene instancia
+    ListaAsistenciaController --> AuthServiceModel : tiene instancia
 ```
 
 ## CU9: Descargar QR
@@ -456,34 +636,39 @@ config:
   look: classic
 ---
 classDiagram
-    class GenerarQRActivity {
+    class QRAsistenciaView {
         -imgQR: ImageView
-        -btnDescargar: Button
+        -btnDescargarQR: Button
+        -qrController: QRController
+        -urlQr: String
         +onCreate(savedInstanceState: Bundle)
         -descargarQR(): void
         -mostrarError(mensaje: String): void
         -mostrarExito(rutaArchivo: String): void
+        -configurarListeners(): void
+        -generarQR(): void
     }
     class QRController {
- 
-        +QRController(vista: GenerarQRActivity)
-        +descargarQR(imagenQR: Bitmap): String?
+        -vista: Activity
+        -qrServiceModel: QRServiceModel
+        -asistenciaController: AsistenciaController
+        +QRController(vista: Activity)
+        +descargarQR(url: String, nombreArchivo: String, callback: (Boolean) -> Unit): void
+        +generarQR(url: String, callback: (Bitmap?) -> Unit): void
+        +procesarQR(codigoQR: String): DatosQR?
+        +validarFormatoQR(codigoQR: String): Boolean
     }
-    class QRService {
+    class QRServiceModel {
+        +QRServiceModel()
+        +descargarQR(url: String, nombreArchivo: String, callback: (Boolean) -> Unit): void
+        +generarQR(url: String, callback: (Bitmap?) -> Unit): void
+        +generarContenidoQR(listaId: Long, fecha: String, grupoId: Long): String
+        +decodificarQR(codigoQR: String): DatosQR?
+        +validarExpiracion(datosQR: DatosQR): Boolean
+    }
 
-        +QRService(fileHelper: FileHelper)
-        +guardarImagenLocal(imagenQR: Bitmap): String?
-        -generarNombreArchivo(): String
-        -obtenerDirectorioAlmacenamiento(): File?
-    }
-    class FileHelper {
-        +guardarBitmap(bitmap: Bitmap, nombreArchivo: String, directorio: File): String?
-        +compartirImagen(context: Context, archivo: File): void
-    }
-
-    QRController --> GenerarQRActivity : tiene instancia
-    QRController --> QRService : tiene instancia
-    QRService --> FileHelper : tiene instancia
+    QRController --> QRAsistenciaView : tiene instancia
+    QRController --> QRServiceModel : tiene instancia
 ```
 
 ## CU10: Visualizar Asistencia en Tiempo Real
@@ -496,44 +681,65 @@ config:
   look: classic
 ---
 classDiagram
-    class MonitoreoAsistenciaActivity {
-        -recyclerView: RecyclerView
-        -adapter: AsistenciaAdapter
-        -txtTotal: TextView
-        -txtPorcentaje: TextView
+    class DetalleListaView {
+        -recyclerEstudiantes: RecyclerView
+        -estudiantesAdapter: EstudiantesAsistenciaAdapter
+        -lblInfoLista: TextView
+        -lblContadorAsistencias: TextView
+        -lblPorcentajeAsistencia: TextView
+        -layoutTiempoReal: LinearLayout
         -handler: Handler
-        -idLista: Long
+        -listaId: Long
+        -modoTiempoReal: Boolean
+        -listaAsistenciaController: ListaAsistenciaController
+        -actualizacionRunnable: Runnable?
         +onCreate(savedInstanceState: Bundle)
         +onResume()
         +onPause()
-        -cargarAsistenciaActual(): void
-        -iniciarActualizacionPeriodica(): void
-        -detenerActualizacionPeriodica(): void
-        -actualizarEstadisticas(total: Int, porcentaje: Float): void
+        +onDestroy()
+        -cargarEstudiantes(): void
+        -iniciarActualizacionTiempoReal(): void
+        -detenerActualizacionTiempoReal(): void
+        -actualizarEstadisticas(total: Int, presentes: Int): void
+        -inicializarComponentes(): void
+        -configurarInterfaz(): void
+        -cargarDatos(): void
     }
-    class AsistenciaController {
-
-        +AsistenciaController(vista: MonitoreoAsistenciaActivity)
-        +obtenerAsistenciaActual(idLista: Long): ResultadoMonitoreo
-        +calcularEstadisticas(detalles: List~DetalleLista~, totalEstudiantes: Int): EstadisticasAsistencia
+    class ListaAsistenciaController {
+        -vista: Any
+        -authServiceModel: AuthServiceModel
+        -listaAsistenciaServiceModel: ListaAsistenciaServiceModel
+        -sharedPreferencesHelper: SharedPreferencesHelper
+        +ListaAsistenciaController(vista: DetalleListaView)
+        +validarSesionDocente(): Boolean
+        +obtenerListaPorId(idLista: Long, callback: (ListaAsistencia?) -> Unit): void
+        +obtenerEstudiantesPorLista(idLista: Long, callback: (List<EstudianteAsistencia>?) -> Unit): void
+        +obtenerGruposPorDocente(idDocente: Long): List<Grupo>
+        +crearListaAsistencia(datosLista: DatosListaAsistencia, idDocente: Long): ListaAsistencia?
     }
-    class AsistenciaService {
-
-        +AsistenciaService(asistenciaDAO: AsistenciaDAO)
-        +obtenerDetallesLista(idLista: Long): List~DetalleAsistenciaCompleto~
-        +obtenerTotalEstudiantes(idGrupo: Long): Int
-        +calcularPorcentajeAsistencia(presentes: Int, total: Int): Float
-    }
-    class AsistenciaDAO {
+    class ListaAsistenciaServiceModel {
+        -sharedPreferencesHelper: SharedPreferencesHelper
         -supabase: SupabaseClient
-        +buscarDetallesPorLista(idLista: Long): List~DetalleLista~
-        +obtenerEstudiantesPorGrupo(idGrupo: Long): List~Estudiante~
-        +obtenerListaAsistencia(idLista: Long): ListaAsistencia?
+        +ListaAsistenciaServiceModel()
+        +inicializar(preferencesHelper: SharedPreferencesHelper): void
+        +obtenerListaPorId(idLista: Long, callback: (ListaAsistencia?) -> Unit): void
+        +obtenerEstudiantesPorLista(idLista: Long, callback: (List<EstudianteAsistencia>?) -> Unit): void
+        +obtenerGruposPorDocente(docenteId: Long, callback: (List<Grupo>?) -> Unit): void
+        +calcularEstadisticasAsistencia(estudiantes: List<EstudianteAsistencia>): EstadisticasAsistencia
     }
- 
-    AsistenciaController --> MonitoreoAsistenciaActivity : tiene instancia
-    AsistenciaController --> AsistenciaService : tiene instancia
-    AsistenciaService --> AsistenciaDAO : tiene instancia
+    class AsistenciaDAOFuncional {
+        -supabase: SupabaseClient
+        +AsistenciaDAOFuncional()
+        +obtenerDetallesPorLista(idLista: Long): List<DetalleLista>
+        +obtenerEstudiantesPorGrupo(idGrupo: Long): List<Estudiante>
+        +obtenerListaAsistencia(idLista: Long): ListaAsistencia?
+        +buscarDetallesPorLista(idLista: Long): List<DetalleLista>
+    }
+
+    ListaAsistenciaController --> DetalleListaView : tiene instancia
+    ListaAsistenciaController --> ListaAsistenciaServiceModel : tiene instancia
+    ListaAsistenciaController --> AuthServiceModel : tiene instancia
+    ListaAsistenciaServiceModel --> AsistenciaDAOFuncional : tiene instancia
 ```
 
 ## CU11: Visualizar Historial de Asistencia
@@ -546,43 +752,56 @@ config:
   look: classic
 ---
 classDiagram
-    class HistorialDocenteActivity {
-        -recyclerView: RecyclerView
-        -adapter: HistorialListasAdapter
+    class HistorialAsistenciaView {
+        -recyclerHistorial: RecyclerView
+        -historialAdapter: HistorialListasAdapter
         -spinnerGrupo: Spinner
         -spinnerMateria: Spinner
         -btnFiltrar: Button
+        -listaAsistenciaController: ListaAsistenciaController
+        -historialCompleto: List<ListaAsistenciaItem>
         +onCreate(savedInstanceState: Bundle)
         -cargarHistorial(): void
-        -aplicarFiltros(filtros: Map~String, Any~): void
+        -aplicarFiltros(filtros: Map<String, Any>): void
         -mostrarDetallesLista(idLista: Long): void
+        -inicializarVistas(): void
+        -configurarInterfaz(): void
+        -mostrarError(mensaje: String): void
     }
-    class HistorialController {
-
-        +HistorialController(vista: HistorialDocenteActivity)
-        +obtenerHistorialDocente(idDocente: Long, filtros: Map~String, Any~): List~ListaAsistenciaItem~
-        +obtenerDetallesLista(idLista: Long): List~DetalleAsistenciaItem~
-        +obtenerGruposDocente(idDocente: Long): List~Grupo~
-        +obtenerMateriasPorDocente(idDocente: Long): List~Materia~
+    class ListaAsistenciaController {
+        -vista: Any
+        -authServiceModel: AuthServiceModel
+        -listaAsistenciaServiceModel: ListaAsistenciaServiceModel
+        -sharedPreferencesHelper: SharedPreferencesHelper
+        +ListaAsistenciaController(vista: HistorialAsistenciaView)
+        +validarSesionDocente(): Boolean
+        +obtenerHistorialDocente(idDocente: Long, filtros: Map<String, Any>, callback: (List<ListaAsistenciaItem>?) -> Unit): void
+        +obtenerDetallesLista(idLista: Long, callback: (List<DetalleAsistenciaItem>?) -> Unit): void
+        +obtenerGruposDocente(idDocente: Long): List<Grupo>
+        +obtenerMateriasPorDocente(idDocente: Long): List<Materia>
     }
-    class AsistenciaService {
-
-        +AsistenciaService(asistenciaDAO: AsistenciaDAO)
-        +buscarListasPorDocente(idDocente: Long, filtros: Map~String, Any~): List~ListaAsistenciaCompleta~
-        +obtenerDetallesCompletosLista(idLista: Long): List~DetalleAsistenciaCompleto~
-        +obtenerGruposPorDocente(idDocente: Long): List~Grupo~
-        +obtenerMateriasPorDocente(idDocente: Long): List~Materia~
-    }
-    class AsistenciaDAO {
+    class ListaAsistenciaServiceModel {
+        -sharedPreferencesHelper: SharedPreferencesHelper
         -supabase: SupabaseClient
-        +obtenerGruposPorDocente(idDocente: Long): List~Grupo~
-        +obtenerListasPorGrupos(idsGrupos: List~Long~, filtros: Map~String, Any~): List~ListaAsistencia~
-        +obtenerDetallesPorLista(idLista: Long): List~DetalleLista~
-        +obtenerEstudiantes(idsEstudiantes: List~Long~): List~Estudiante~
-        +obtenerMateriasPorGrupos(idsGrupos: List~Long~): List~Materia~
+        +ListaAsistenciaServiceModel()
+        +inicializar(preferencesHelper: SharedPreferencesHelper): void
+        +buscarListasPorDocente(idDocente: Long, filtros: Map<String, Any>, callback: (List<ListaAsistenciaCompleta>?) -> Unit): void
+        +obtenerDetallesCompletosLista(idLista: Long, callback: (List<DetalleAsistenciaCompleto>?) -> Unit): void
+        +obtenerGruposPorDocente(docenteId: Long, callback: (List<Grupo>?) -> Unit): void
+        +obtenerMateriasPorDocente(docenteId: Long, callback: (List<Materia>?) -> Unit): void
+    }
+    class AsistenciaDAOFuncional {
+        -supabase: SupabaseClient
+        +AsistenciaDAOFuncional()
+        +obtenerGruposPorDocente(idDocente: Long): List<Grupo>
+        +obtenerListasPorGrupos(idsGrupos: List<Long>, filtros: Map<String, Any>): List<ListaAsistencia>
+        +obtenerDetallesPorLista(idLista: Long): List<DetalleLista>
+        +obtenerEstudiantes(idsEstudiantes: List<Long>): List<Estudiante>
+        +obtenerMateriasPorGrupos(idsGrupos: List<Long>): List<Materia>
     }
 
-    HistorialController --> HistorialDocenteActivity : tiene instancia
-    HistorialController --> AsistenciaService : tiene instancia
-    AsistenciaService --> AsistenciaDAO : tiene instancia
+    ListaAsistenciaController --> HistorialAsistenciaView : tiene instancia
+    ListaAsistenciaController --> ListaAsistenciaServiceModel : tiene instancia
+    ListaAsistenciaController --> AuthServiceModel : tiene instancia
+    ListaAsistenciaServiceModel --> AsistenciaDAOFuncional : tiene instancia
 ```

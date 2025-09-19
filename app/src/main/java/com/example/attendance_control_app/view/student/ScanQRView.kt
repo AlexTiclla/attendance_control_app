@@ -20,7 +20,7 @@ import com.google.zxing.ResultPoint
  * Actividad para escanear códigos QR de asistencia
  * Implementa el CU4: Escanear Código QR
  */
-class ScanQRActivity : AppCompatActivity() {
+class ScanQRView : AppCompatActivity() {
     
     private lateinit var qrController: QRController
     private lateinit var geolocalizacionController: GeolocalizacionController

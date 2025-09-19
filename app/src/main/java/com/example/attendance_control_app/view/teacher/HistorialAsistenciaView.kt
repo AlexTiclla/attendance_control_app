@@ -18,7 +18,7 @@ import com.example.attendance_control_app.view.adapters.HistorialAsistenciaAdapt
  * Actividad para mostrar el historial de listas de asistencia
  * Implementa la interfaz de usuario siguiendo el patrón MVC
  */
-class HistorialAsistenciaActivity : AppCompatActivity() {
+class HistorialAsistenciaView : AppCompatActivity() {
     
     private lateinit var listaAsistenciaController: ListaAsistenciaController
     
@@ -256,7 +256,7 @@ class HistorialAsistenciaActivity : AppCompatActivity() {
     private fun verDetalleLista(lista: ListaAsistencia) {
         Log.d("HistorialAsistenciaActivity", "Navegando al detalle de lista: ${lista.id}")
         
-        val intent = Intent(this, DetalleListaActivity::class.java)
+        val intent = Intent(this, DetalleListaView::class.java)
         intent.putExtra("lista_id", lista.id)
         intent.putExtra("modo_tiempo_real", false)
         startActivity(intent)

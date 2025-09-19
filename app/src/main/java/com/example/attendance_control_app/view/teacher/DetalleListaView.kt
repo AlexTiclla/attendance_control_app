@@ -20,7 +20,7 @@ import com.example.attendance_control_app.view.adapters.EstudiantesAsistenciaAda
  * Muestra información de la lista y estudiantes que asistieron
  * Implementa la interfaz de usuario siguiendo el patrón MVC
  */
-class DetalleListaActivity : AppCompatActivity() {
+class DetalleListaView : AppCompatActivity() {
     
     private lateinit var listaAsistenciaController: ListaAsistenciaController
     

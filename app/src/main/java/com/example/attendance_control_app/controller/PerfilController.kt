@@ -3,9 +3,9 @@ package com.example.attendance_control_app.controller
 import android.util.Log
 import com.example.attendance_control_app.model.dto.ResultadoActualizacion
 import com.example.attendance_control_app.model.entities.Usuario
-import com.example.attendance_control_app.model.services.PerfilService
+import com.example.attendance_control_app.model.services.PerfilServiceModel
 import com.example.attendance_control_app.util.SharedPreferencesHelper
-import com.example.attendance_control_app.view.common.PerfilActivity
+import com.example.attendance_control_app.view.common.PerfilView
 
 /**
  * Controlador de perfil que actúa como intermediario entre la vista y el modelo
@@ -15,20 +15,20 @@ import com.example.attendance_control_app.view.common.PerfilActivity
  * - Tiene una instancia de la vista (PerfilActivity)
  * - Tiene una instancia del modelo (PerfilService)
  */
-class PerfilController(vistaParam: PerfilActivity) {
+class PerfilController(vistaParam: PerfilView) {
     
     // === VISTA (View) ===
     // La vista con la que interactúa este controlador
-    private val vista: PerfilActivity = vistaParam
+    private val vista: PerfilView = vistaParam
     
     // === MODELO (Model) ===
     // Los servicios que representan el modelo de datos y lógica de negocio
-    private val perfilService = PerfilService()
+    private val perfilServiceModel = PerfilServiceModel()
     private val sharedPreferencesHelper = SharedPreferencesHelper(vista)
     
     init {
         // Inicializar el servicio con el helper de SharedPreferences
-        perfilService.inicializar(sharedPreferencesHelper)
+        perfilServiceModel.inicializar(sharedPreferencesHelper)
     }
     
     /**
@@ -48,7 +48,7 @@ class PerfilController(vistaParam: PerfilActivity) {
             }
             
             // Obtener el usuario usando el servicio
-            val usuario = perfilService.obtenerUsuario(idUsuario)
+            val usuario = perfilServiceModel.obtenerUsuario(idUsuario)
             if (usuario == null) {
                 Log.w("PerfilController", "Usuario no encontrado con ID: $idUsuario")
                 vista.mostrarError("Usuario no encontrado")
@@ -91,7 +91,7 @@ class PerfilController(vistaParam: PerfilActivity) {
             }
             
             // Validar datos antes de actualizar
-            if (!perfilService.validarDatos(datosConvertidos)) {
+            if (!perfilServiceModel.validarDatos(datosConvertidos)) {
                 return ResultadoActualizacion(
                     exitoso = false,
                     mensaje = "Datos inválidos"
@@ -99,7 +99,7 @@ class PerfilController(vistaParam: PerfilActivity) {
             }
             
             // Realizar actualización usando el servicio
-            val actualizacionExitosa = perfilService.actualizarUsuario(idUsuario, datosConvertidos)
+            val actualizacionExitosa = perfilServiceModel.actualizarUsuario(idUsuario, datosConvertidos)
             
             if (actualizacionExitosa) {
                 Log.i("PerfilController", "Perfil actualizado exitosamente para usuario ID: $idUsuario")

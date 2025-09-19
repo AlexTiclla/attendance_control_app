@@ -9,15 +9,15 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.attendance_control_app.R
 import com.example.attendance_control_app.controller.AuthController
-import com.example.attendance_control_app.view.student.EstudianteMainActivity
-import com.example.attendance_control_app.view.teacher.DocenteMainActivity
+import com.example.attendance_control_app.view.student.EstudianteMainView
+import com.example.attendance_control_app.view.teacher.DocenteMainView
 import kotlinx.coroutines.launch
 
 /**
  * Actividad de inicio de sesión que maneja la autenticación de usuarios
  * Implementa la vista del patrón MVC para el login
  */
-class LoginActivity : AppCompatActivity() {
+class LoginView : AppCompatActivity() {
     
     // Componentes de la interfaz
     private lateinit var txtUsuario: EditText
@@ -133,7 +133,7 @@ class LoginActivity : AppCompatActivity() {
                 
                 if (resultado.exitoso) {
                     Log.i("LoginActivity", "Login exitoso para ${resultado.tipoUsuario}: $usuario")
-                    Toast.makeText(this@LoginActivity, "¡Bienvenido!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@LoginView, "¡Bienvenido!", Toast.LENGTH_SHORT).show()
                     redirigirSegunTipoUsuario(resultado.tipoUsuario)
                 } else {
                     Log.w("LoginActivity", "Login fallido: ${resultado.mensaje}")
@@ -231,11 +231,11 @@ class LoginActivity : AppCompatActivity() {
         val intent = when (tipoUsuario) {
             "ESTUDIANTE" -> {
                 Log.d("LoginActivity", "Redirigiendo a EstudianteMainActivity")
-                Intent(this, EstudianteMainActivity::class.java)
+                Intent(this, EstudianteMainView::class.java)
             }
             "DOCENTE" -> {
                 Log.d("LoginActivity", "Redirigiendo a DocenteMainActivity")
-                Intent(this, DocenteMainActivity::class.java)
+                Intent(this, DocenteMainView::class.java)
             }
             else -> {
                 Log.e("LoginActivity", "Tipo de usuario no reconocido: $tipoUsuario")

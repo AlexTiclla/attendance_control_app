@@ -3,7 +3,7 @@ package com.example.attendance_control_app.controller
 import android.app.Activity
 import android.location.Location
 import android.util.Log
-import com.example.attendance_control_app.model.services.GeolocalizacionService
+import com.example.attendance_control_app.model.services.GeolocalizacionServiceModel
 import com.example.attendance_control_app.util.PermisosHelper
 
 /**
@@ -22,7 +22,7 @@ class GeolocalizacionController(vistaParam: Activity) {
     
     // === MODELO (Model) ===
     // Los servicios que representan el modelo de datos y lógica de negocio
-    private val geolocalizacionService: GeolocalizacionService = GeolocalizacionService(vista)
+    private val geolocalizacionServiceModel: GeolocalizacionServiceModel = GeolocalizacionServiceModel(vista)
     
     /**
      * Verifica si los permisos de ubicación están concedidos
@@ -68,7 +68,7 @@ class GeolocalizacionController(vistaParam: Activity) {
             return null
         }
         
-        return geolocalizacionService.obtenerUbicacionActual()
+        return geolocalizacionServiceModel.obtenerUbicacionActual()
     }
     
     /**
@@ -94,19 +94,19 @@ class GeolocalizacionController(vistaParam: Activity) {
             )
         }
         
-        val enRango = geolocalizacionService.validarUbicacionEnRango(ubicacionActual)
+        val enRango = geolocalizacionServiceModel.validarUbicacionEnRango(ubicacionActual)
         val ubicacionAula = Location("aula").apply {
-            latitude = GeolocalizacionService.AULA_LATITUD
-            longitude = GeolocalizacionService.AULA_LONGITUD
+            latitude = GeolocalizacionServiceModel.AULA_LATITUD
+            longitude = GeolocalizacionServiceModel.AULA_LONGITUD
         }
-        val distancia = geolocalizacionService.calcularDistancia(ubicacionActual, ubicacionAula)
+        val distancia = geolocalizacionServiceModel.calcularDistancia(ubicacionActual, ubicacionAula)
         
         return ResultadoValidacionUbicacion(
             valida = enRango,
             mensaje = if (enRango) {
                 "Ubicación válida para registrar asistencia"
             } else {
-                "Debe estar dentro de ${GeolocalizacionService.RADIO_PERMITIDO}m del aula para registrar asistencia. Distancia actual: ${String.format("%.1f", distancia)}m"
+                "Debe estar dentro de ${GeolocalizacionServiceModel.RADIO_PERMITIDO}m del aula para registrar asistencia. Distancia actual: ${String.format("%.1f", distancia)}m"
             },
             ubicacionActual = ubicacionActual,
             distanciaAlAula = distancia
@@ -117,14 +117,14 @@ class GeolocalizacionController(vistaParam: Activity) {
      * Verifica si el servicio de ubicación puede funcionar
      */
     fun puedeObtenerUbicacion(): Boolean {
-        return geolocalizacionService.puedeObtenerUbicacion()
+        return geolocalizacionServiceModel.puedeObtenerUbicacion()
     }
     
     /**
      * Detiene las actualizaciones de ubicación
      */
     fun detenerActualizacionesUbicacion() {
-        geolocalizacionService.detenerActualizacionesUbicacion()
+        geolocalizacionServiceModel.detenerActualizacionesUbicacion()
     }
     
     /**

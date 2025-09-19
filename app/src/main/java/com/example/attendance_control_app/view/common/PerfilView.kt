@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
  * Actividad para actualización de información de perfil de usuario
  * Implementa la vista del patrón MVC para gestión de perfiles
  */
-class PerfilActivity : AppCompatActivity() {
+class PerfilView : AppCompatActivity() {
     
     // Componentes de la interfaz
     private lateinit var txtNombre: EditText

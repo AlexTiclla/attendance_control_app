@@ -1,7 +1,6 @@
 package com.example.attendance_control_app.view.teacher
 
 import android.content.Intent
-import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -18,7 +17,7 @@ import com.example.attendance_control_app.model.entities.EstadoLista
  * Actividad para mostrar el QR y código de asistencia
  * Implementa la interfaz de usuario siguiendo el patrón MVC
  */
-class VistaQRAsistenciaActivity : AppCompatActivity() {
+class QRAsistenciaView : AppCompatActivity() {
     
     private lateinit var qrController: QRController
     private lateinit var listaAsistenciaController: ListaAsistenciaController
@@ -228,7 +227,7 @@ class VistaQRAsistenciaActivity : AppCompatActivity() {
      * Navega a la vista de asistencia en tiempo real
      */
     private fun verAsistenciaEnTiempoReal() {
-        val intent = Intent(this, DetalleListaActivity::class.java)
+        val intent = Intent(this, DetalleListaView::class.java)
         intent.putExtra("lista_id", listaId)
         intent.putExtra("modo_tiempo_real", true)
         startActivity(intent)

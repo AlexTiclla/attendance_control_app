@@ -7,7 +7,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.attendance_control_app.R
-import com.example.attendance_control_app.model.services.AsistenciaService
+import com.example.attendance_control_app.model.services.AsistenciaServiceModel
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -17,8 +17,8 @@ import java.util.Locale
  * Adaptador para mostrar el historial de asistencias en RecyclerView
  */
 class HistorialAdapter(
-    private var asistencias: List<AsistenciaService.DetalleAsistenciaCompleto> = emptyList(),
-    private val onItemClick: (AsistenciaService.DetalleAsistenciaCompleto) -> Unit = {}
+    private var asistencias: List<AsistenciaServiceModel.DetalleAsistenciaCompleto> = emptyList(),
+    private val onItemClick: (AsistenciaServiceModel.DetalleAsistenciaCompleto) -> Unit = {}
 ) : RecyclerView.Adapter<HistorialAdapter.HistorialViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HistorialViewHolder {
@@ -36,7 +36,7 @@ class HistorialAdapter(
     /**
      * Actualiza la lista de asistencias
      */
-    fun actualizarAsistencias(nuevasAsistencias: List<AsistenciaService.DetalleAsistenciaCompleto>) {
+    fun actualizarAsistencias(nuevasAsistencias: List<AsistenciaServiceModel.DetalleAsistenciaCompleto>) {
         asistencias = nuevasAsistencias
         notifyDataSetChanged()
     }
@@ -50,7 +50,7 @@ class HistorialAdapter(
         private val txtUbicacion: TextView = itemView.findViewById(R.id.txtUbicacion)
         private val indicadorPresente: View = itemView.findViewById(R.id.indicadorPresente)
 
-        fun bind(item: AsistenciaService.DetalleAsistenciaCompleto) {
+        fun bind(item: AsistenciaServiceModel.DetalleAsistenciaCompleto) {
             val detalle = item.detalle
             val lista = item.lista
             val grupo = item.grupo

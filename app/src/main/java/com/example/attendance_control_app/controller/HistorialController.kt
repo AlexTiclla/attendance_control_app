@@ -1,20 +1,18 @@
 package com.example.attendance_control_app.controller
 
-import android.app.Activity
 import android.util.Log
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
-import com.example.attendance_control_app.model.services.AsistenciaService
+import com.example.attendance_control_app.model.services.AsistenciaServiceModel
 import com.example.attendance_control_app.model.data.AsistenciaDAOFuncional
-import com.example.attendance_control_app.util.SupabaseHelper
 import com.example.attendance_control_app.util.SharedPreferencesHelper
-import com.example.attendance_control_app.view.student.HistorialEstudianteActivity
+import com.example.attendance_control_app.view.student.HistorialEstudianteView
 
 /**
  * Controlador para manejar funcionalidades de historial de asistencia
  * Implementa el patrón MVC coordinando entre vista y servicios
  */
-class HistorialController(vistaParam: HistorialEstudianteActivity) {
+class HistorialController(vistaParam: HistorialEstudianteView) {
     
     companion object {
         private const val TAG = "HistorialController"
@@ -22,17 +20,17 @@ class HistorialController(vistaParam: HistorialEstudianteActivity) {
     
     // === VISTA (View) ===
     // La vista con la que interactúa este controlador
-    private val vista: HistorialEstudianteActivity = vistaParam
+    private val vista: HistorialEstudianteView = vistaParam
     
     // === MODELO (Model) ===
     // Los servicios que representan el modelo de datos y lógica de negocio
-    private val asistenciaService: AsistenciaService
+    private val asistenciaServiceModel: AsistenciaServiceModel
     private val sharedPreferencesHelper: SharedPreferencesHelper
     
     init {
         // Inicializar servicios
         val asistenciaDAO = AsistenciaDAOFuncional()
-        asistenciaService = AsistenciaService(asistenciaDAO)
+        asistenciaServiceModel = AsistenciaServiceModel(asistenciaDAO)
         sharedPreferencesHelper = SharedPreferencesHelper(vista)
     }
     
@@ -40,7 +38,7 @@ class HistorialController(vistaParam: HistorialEstudianteActivity) {
      * Obtiene el historial de asistencias del estudiante actual
      */
     fun obtenerHistorialEstudiante(
-        onResult: (List<AsistenciaService.DetalleAsistenciaCompleto>) -> Unit,
+        onResult: (List<AsistenciaServiceModel.DetalleAsistenciaCompleto>) -> Unit,
         onError: (String) -> Unit = {}
     ) {
         vista.lifecycleScope.launch {
@@ -55,7 +53,7 @@ class HistorialController(vistaParam: HistorialEstudianteActivity) {
                     return@launch
                 }
                 
-                val estudiante = asistenciaService.buscarEstudiantePorUsuarioId(usuarioId)
+                val estudiante = asistenciaServiceModel.buscarEstudiantePorUsuarioId(usuarioId)
                 if (estudiante == null) {
                     Log.w(TAG, "No se encontró información del estudiante")
                     onError("No se encontró información del estudiante")
@@ -63,7 +61,7 @@ class HistorialController(vistaParam: HistorialEstudianteActivity) {
                 }
                 
                 // Obtener historial
-                val historial = asistenciaService.buscarAsistenciasPorEstudiante(estudiante.id!!)
+                val historial = asistenciaServiceModel.buscarAsistenciasPorEstudiante(estudiante.id!!)
                 Log.d(TAG, "Historial obtenido: ${historial.size} registros")
                 
                 onResult(historial)
@@ -79,10 +77,10 @@ class HistorialController(vistaParam: HistorialEstudianteActivity) {
      * Filtra el historial por fecha
      */
     fun filtrarPorFecha(
-        historial: List<AsistenciaService.DetalleAsistenciaCompleto>,
+        historial: List<AsistenciaServiceModel.DetalleAsistenciaCompleto>,
         fechaInicio: String?,
         fechaFin: String?
-    ): List<AsistenciaService.DetalleAsistenciaCompleto> {
+    ): List<AsistenciaServiceModel.DetalleAsistenciaCompleto> {
         return try {
             if (fechaInicio.isNullOrBlank() && fechaFin.isNullOrBlank()) {
                 return historial
@@ -106,9 +104,9 @@ class HistorialController(vistaParam: HistorialEstudianteActivity) {
      * Filtra el historial por materia
      */
     fun filtrarPorMateria(
-        historial: List<AsistenciaService.DetalleAsistenciaCompleto>,
+        historial: List<AsistenciaServiceModel.DetalleAsistenciaCompleto>,
         nombreMateria: String?
-    ): List<AsistenciaService.DetalleAsistenciaCompleto> {
+    ): List<AsistenciaServiceModel.DetalleAsistenciaCompleto> {
         return try {
             if (nombreMateria.isNullOrBlank()) {
                 return historial
@@ -126,7 +124,7 @@ class HistorialController(vistaParam: HistorialEstudianteActivity) {
     /**
      * Obtiene estadísticas del historial
      */
-    fun obtenerEstadisticas(historial: List<AsistenciaService.DetalleAsistenciaCompleto>): EstadisticasHistorial {
+    fun obtenerEstadisticas(historial: List<AsistenciaServiceModel.DetalleAsistenciaCompleto>): EstadisticasHistorial {
         return try {
             val totalAsistencias = historial.size
             val asistenciasPresentes = historial.count { it.detalle.presente }

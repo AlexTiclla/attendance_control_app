@@ -5,9 +5,9 @@ import android.os.Bundle
 import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import com.example.attendance_control_app.controller.MainController
-import com.example.attendance_control_app.view.auth.LoginActivity
-import com.example.attendance_control_app.view.student.EstudianteMainActivity
-import com.example.attendance_control_app.view.teacher.DocenteMainActivity
+import com.example.attendance_control_app.view.auth.LoginView
+import com.example.attendance_control_app.view.student.EstudianteMainView
+import com.example.attendance_control_app.view.teacher.DocenteMainView
 
 /**
  * Actividad principal que actúa como punto de entrada de la aplicación
@@ -40,13 +40,13 @@ class MainActivity : AppCompatActivity() {
                 Log.d("MainActivity", "Usuario ya logueado como: $tipoUsuario")
                 
                 val intent = when (tipoUsuario) {
-                    "ESTUDIANTE" -> Intent(this, EstudianteMainActivity::class.java)
-                    "DOCENTE" -> Intent(this, DocenteMainActivity::class.java)
+                    "ESTUDIANTE" -> Intent(this, EstudianteMainView::class.java)
+                    "DOCENTE" -> Intent(this, DocenteMainView::class.java)
                     else -> {
                         Log.w("MainActivity", "Tipo de usuario no reconocido: $tipoUsuario")
                         // Si el tipo no es reconocido, cerrar sesión y ir al login
                         mainController.cerrarSesion()
-                        Intent(this, LoginActivity::class.java)
+                        Intent(this, LoginView::class.java)
                     }
                 }
                 
@@ -56,7 +56,7 @@ class MainActivity : AppCompatActivity() {
             } else {
                 // No hay sesión válida, ir al login
                 Log.d("MainActivity", "No hay sesión válida, redirigiendo al login")
-                val intent = Intent(this, LoginActivity::class.java)
+                val intent = Intent(this, LoginView::class.java)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 startActivity(intent)
             }
@@ -64,7 +64,7 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) {
             Log.e("MainActivity", "Error al verificar sesión: ${e.message}", e)
             // En caso de error, ir al login por seguridad
-            val intent = Intent(this, LoginActivity::class.java)
+            val intent = Intent(this, LoginView::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
         }

@@ -41,66 +41,66 @@
         
         <!-- Actividad de login -->
         <activity
-            android:name=".view.auth.LoginActivity"
+            android:name=".view.auth.LoginView"
             android:exported="false"
             android:theme="@style/Theme.Attendance_control_app.NoActionBar" />
         
         <!-- Actividad principal para estudiantes -->
         <activity
-            android:name=".view.student.EstudianteMainActivity"
+            android:name=".view.student.EstudianteMainView"
             android:exported="false" />
         
         <!-- Actividad principal para docentes -->
         <activity
-            android:name=".view.teacher.DocenteMainActivity"
+            android:name=".view.teacher.DocenteMainView"
             android:exported="false" />
             
         <!-- Actividad de gestión de perfil -->
         <activity
-            android:name=".view.common.PerfilActivity"
+            android:name=".view.common.PerfilView"
             android:exported="false" />
             
         <!-- Actividades de estudiante -->
         <activity
-            android:name=".view.student.SeleccionarTipoRegistroActivity"
+            android:name=".view.student.SeleccionarTipoRegistroView"
             android:exported="false"
-            android:parentActivityName=".view.student.EstudianteMainActivity" />
+            android:parentActivityName=".view.student.EstudianteMainView" />
             
         <activity
-            android:name=".view.student.RegistroManualActivity"
+            android:name=".view.student.RegistroManualView"
             android:exported="false"
-            android:parentActivityName=".view.student.SeleccionarTipoRegistroActivity" />
+            android:parentActivityName=".view.student.SeleccionarTipoRegistroView" />
             
         <activity
-            android:name=".view.student.ScanQRActivity"
+            android:name=".view.student.ScanQRView"
             android:exported="false"
-            android:parentActivityName=".view.student.SeleccionarTipoRegistroActivity" />
+            android:parentActivityName=".view.student.SeleccionarTipoRegistroView" />
             
         <activity
-            android:name=".view.student.HistorialEstudianteActivity"
+            android:name=".view.student.HistorialEstudianteView"
             android:exported="false"
-            android:parentActivityName=".view.student.EstudianteMainActivity" />
+            android:parentActivityName=".view.student.EstudianteMainView" />
             
         <!-- Actividades de docente -->
         <activity
-            android:name=".view.teacher.NuevaListaAsistenciaActivity"
+            android:name=".view.teacher.NuevaListaAsistenciaView"
             android:exported="false"
-            android:parentActivityName=".view.teacher.DocenteMainActivity" />
+            android:parentActivityName=".view.teacher.DocenteMainView" />
             
         <activity
-            android:name=".view.teacher.HistorialAsistenciaActivity"
+            android:name=".view.teacher.HistorialAsistenciaView"
             android:exported="false"
-            android:parentActivityName=".view.teacher.DocenteMainActivity" />
+            android:parentActivityName=".view.teacher.DocenteMainView" />
             
         <activity
-            android:name=".view.teacher.VistaQRAsistenciaActivity"
+            android:name=".view.teacher.QRAsistenciaView"
             android:exported="false"
-            android:parentActivityName=".view.teacher.DocenteMainActivity" />
+            android:parentActivityName=".view.teacher.DocenteMainView" />
             
         <activity
-            android:name=".view.teacher.DetalleListaActivity"
+            android:name=".view.teacher.DetalleListaView"
             android:exported="false"
-            android:parentActivityName=".view.teacher.DocenteMainActivity" />
+            android:parentActivityName=".view.teacher.DocenteMainView" />
             
     </application>
 

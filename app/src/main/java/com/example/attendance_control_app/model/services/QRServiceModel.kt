@@ -12,7 +12,7 @@ import kotlinx.serialization.json.long
  * Servicio para manejar funcionalidades de códigos QR
  * Implementa la lógica de negocio para decodificar y procesar QRs
  */
-class QRService {
+class QRServiceModel {
     
     companion object {
         private const val TAG = "QRService"
