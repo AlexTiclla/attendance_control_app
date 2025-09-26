@@ -28,6 +28,8 @@ class AsistenciaController(vistaParam: Activity) {
     // Los servicios que representan el modelo de datos y lógica de negocio
     private val asistenciaServiceModel: AsistenciaServiceModel
     private val geolocalizacionServiceModel: GeolocalizacionServiceModel
+
+
     private val sharedPreferencesHelper: SharedPreferencesHelper
     
     init {
