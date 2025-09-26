@@ -94,7 +94,9 @@ class ListaAsistenciaServiceModel {
                 // Generar datos para la nueva lista
                 val fechaActual = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
                 val codigoAsistencia = generarCodigoAsistencia()
-                val urlQr = codigoAsistencia // URL simplificada para el QR
+                
+                // Generar URL del QR que contenga JSON con información de la lista
+                val urlQr = generarUrlQR(grupo.id!!, fechaActual)
                 
                 // Crear objeto serializable para insertar
                 val nuevaLista = ListaAsistencia(
@@ -115,8 +117,20 @@ class ListaAsistenciaServiceModel {
                 
                 Log.d("ListaAsistenciaService", "Lista creada con ID: ${listaInsertada.id}")
                 
+                // Actualizar la URL del QR con el ID real de la lista insertada
+                val urlQrFinal = generarUrlQRFinal(listaInsertada.id!!, fechaActual, grupo.id!!)
+                val listaActualizada = supabase.postgrest["lista_asistencia"]
+                    .update(mapOf("url_qr" to urlQrFinal)) {
+                        filter("id", FilterOperator.EQ, listaInsertada.id)
+                    }
+                
+                Log.d("ListaAsistenciaService", "URL QR actualizada para lista: ${listaInsertada.id}")
+                
+                // Crear la lista final con la URL correcta
+                val listaFinal = listaInsertada.copy(urlQr = urlQrFinal)
+                
                 withContext(Dispatchers.Main) {
-                    callback(listaInsertada)
+                    callback(listaFinal)
                 }
                 
             } catch (e: Exception) {
@@ -389,6 +403,31 @@ class ListaAsistenciaServiceModel {
         return (1..6)
             .map { caracteres.random() }
             .joinToString("")
+    }
+    
+    /**
+     * Genera la URL para el QR que será creada después de insertar la lista
+     */
+    private fun generarUrlQR(grupoId: Long, fecha: String): String {
+        // Generar un placeholder que será reemplazado después con el ID real de la lista
+        return "PLACEHOLDER_LISTA_ID_$grupoId"
+    }
+    
+    /**
+     * Genera la URL final del QR con el ID real de la lista
+     */
+    private fun generarUrlQRFinal(listaId: Long, fecha: String, grupoId: Long): String {
+        // Generar contenido JSON para el QR
+        val jsonString = """
+            {
+                "lista_id": $listaId,
+                "fecha": "$fecha",
+                "grupo_id": $grupoId,
+                "timestamp": ${System.currentTimeMillis()}
+            }
+        """.trimIndent()
+        
+        return "ATTENDANCE_$jsonString"
     }
     
     /**

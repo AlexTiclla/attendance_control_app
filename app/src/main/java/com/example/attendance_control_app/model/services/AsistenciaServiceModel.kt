@@ -45,6 +45,11 @@ class AsistenciaServiceModel(private val asistenciaDAO: AsistenciaDAOFuncional) 
                     return@withContext null
                 }
                 
+                // Validar que la lista no esté finalizada
+                if (!validarEstadoLista(lista)) {
+                    return@withContext null
+                }
+                
                 lista
             } catch (e: Exception) {
                 null
@@ -228,6 +233,13 @@ class AsistenciaServiceModel(private val asistenciaDAO: AsistenciaDAOFuncional) 
         // Por ahora, simplemente validamos que exista
         // En el futuro se puede agregar validación de horarios específicos
         return lista.id != null
+    }
+    
+    /**
+     * Valida que la lista de asistencia esté en estado PROGRESO
+     */
+    private fun validarEstadoLista(lista: ListaAsistencia): Boolean {
+        return lista.estado == com.example.attendance_control_app.model.entities.EstadoLista.PROGRESO
     }
     
     /**

@@ -84,7 +84,7 @@ class AsistenciaController(vistaParam: Activity) {
                     if (lista == null) {
                         onResult(ResultadoAsistencia(
                             exitoso = false,
-                            mensaje = "Código inválido o expirado"
+                            mensaje = "Código inválido, expirado o la lista ya ha sido finalizada"
                         ))
                         return@launch
                     }
@@ -172,6 +172,15 @@ class AsistenciaController(vistaParam: Activity) {
                         onResult(ResultadoAsistencia(
                             exitoso = false,
                             mensaje = "Lista de asistencia no válida"
+                        ))
+                        return@launch
+                    }
+                    
+                    // Validar que la lista esté en progreso
+                    if (lista.estado == com.example.attendance_control_app.model.entities.EstadoLista.FINALIZADO) {
+                        onResult(ResultadoAsistencia(
+                            exitoso = false,
+                            mensaje = "La lista de asistencia ya ha sido finalizada"
                         ))
                         return@launch
                     }
