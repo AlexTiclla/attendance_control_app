@@ -79,7 +79,7 @@ class GeolocalizacionServiceModel(private val context: Context) : LocationListen
      * Obtiene la ubicación actual del usuario
      * Por defecto usa el modo de prueba para facilitar el desarrollo
      */
-    fun obtenerUbicacionActual(modoPrueba: Boolean = false): Location? {
+    fun obtenerUbicacionActual(modoPrueba: Boolean = true): Location? {
         return if (modoPrueba) {
             obtenerUbicacionPrueba()
         } else {
@@ -164,7 +164,7 @@ class GeolocalizacionServiceModel(private val context: Context) : LocationListen
         ubicacionActual: Location?,
         ubicacionClase: Location = crearUbicacionAula(),
         radioPermitido: Float = RADIO_PERMITIDO,
-        modoPrueba: Boolean = false
+        modoPrueba: Boolean = true
     ): Boolean {
         return if (modoPrueba) {
             validarUbicacionPrueba()

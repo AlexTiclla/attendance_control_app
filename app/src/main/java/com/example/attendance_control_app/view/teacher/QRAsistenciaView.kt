@@ -159,6 +159,26 @@ class QRAsistenciaView : AppCompatActivity() {
         }
         
         btnVolver.setOnClickListener {
+            bloquearNavigacion()
+        }
+    }
+    
+    /**
+     * Bloquea la navegación hasta que se finalice la lista
+     */
+    private fun bloquearNavigacion() {
+        if (estadoActual == EstadoLista.PROGRESO) {
+            AlertDialog.Builder(this)
+                .setTitle("Lista en Progreso")
+                .setMessage("Debe finalizar la lista de asistencia antes de salir. ¿Desea finalizarla ahora?")
+                .setPositiveButton("Finalizar Lista") { _, _ ->
+                    finalizarLista()
+                }
+                .setNegativeButton("Continuar con Lista", null)
+                .setCancelable(false)
+                .show()
+        } else {
+            // La lista ya está finalizada, permitir salir
             finish()
         }
     }
@@ -234,15 +254,15 @@ class QRAsistenciaView : AppCompatActivity() {
     }
     
     /**
-     * Descarga el código QR
+     * Descarga y comparte el código QR
      */
     private fun descargarQR() {
-        qrController.descargarQR(urlQr, codigoAsistencia) { exito ->
+        qrController.descargarYCompartirQR(urlQr, codigoAsistencia) { exito ->
             runOnUiThread {
                 if (exito) {
-                    Toast.makeText(this, "QR descargado exitosamente", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "QR procesado exitosamente", Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(this, "Error al descargar el QR", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Error al procesar el QR", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -326,6 +346,10 @@ class QRAsistenciaView : AppCompatActivity() {
         actualizacionRunnable?.let { runnable ->
             handler.removeCallbacks(runnable)
         }
+    }
+    
+    override fun onBackPressed() {
+        bloquearNavigacion()
     }
     
     override fun onDestroy() {

@@ -23,7 +23,7 @@ class QRController(vistaParam: Activity) {
     
     // === MODELO (Model) ===
     // Los servicios que representan el modelo de datos y lógica de negocio
-    private val qrServiceModel: QRServiceModel = QRServiceModel()
+    private val qrServiceModel: QRServiceModel = QRServiceModel(vista)
     private val asistenciaController: AsistenciaController = AsistenciaController(vista)
     
 
@@ -84,10 +84,10 @@ fun generarQR(url: String, callback: (Bitmap?) -> Unit) {
 }
 
 /**
- * Descarga un código QR
+ * Descarga y comparte un código QR
  */
-fun descargarQR(url: String, nombreArchivo: String, callback: (Boolean) -> Unit) {
-    qrServiceModel.descargarQR(url, nombreArchivo) { exito ->
+fun descargarYCompartirQR(contenido: String, codigoAsistencia: String, callback: (Boolean) -> Unit) {
+    qrServiceModel.descargarYCompartirQR(contenido, codigoAsistencia) { exito ->
         callback(exito)
     }
 }

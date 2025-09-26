@@ -45,20 +45,29 @@ class AsistenciaDAOFuncional {
     }
     
     /**
-     * Busca una lista de asistencia por código QR
+     * Busca una lista de asistencia por código QR o código manual
      */
     suspend fun buscarListaPorCodigo(codigo: String): ListaAsistencia? {
         return withContext(Dispatchers.IO) {
             try {
-
+                Log.d(TAG, "Buscando lista por código: $codigo")
                 
-                val resultado = supabase.postgrest[TABLA_LISTA_ASISTENCIA]
+                val todasLasListas = supabase.postgrest[TABLA_LISTA_ASISTENCIA]
                     .select()
                     .decodeList<ListaAsistencia>()
-                    .firstOrNull { it.urlQr == codigo }
                 
+                // Buscar por código manual primero
+                var resultado = todasLasListas.firstOrNull { it.codigoAsistencia == codigo }
+                
+                // Si no se encuentra, buscar por contenido QR
+                if (resultado == null) {
+                    resultado = todasLasListas.firstOrNull { it.urlQr == codigo }
+                }
+                
+                Log.d(TAG, if (resultado != null) "Lista encontrada: ${resultado.id}" else "Lista no encontrada")
                 resultado
             } catch (e: Exception) {
+                Log.e(TAG, "Error al buscar lista por código", e)
                 null
             }
         }

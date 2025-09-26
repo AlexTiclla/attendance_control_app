@@ -2,17 +2,31 @@ package com.example.attendance_control_app.model.services
 
 import android.util.Log
 import android.graphics.Bitmap
+import android.graphics.Color
+import android.content.Context
+import android.content.Intent
+import android.os.Environment
+import android.provider.MediaStore
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
 import com.example.attendance_control_app.controller.AsistenciaController
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
+import com.google.zxing.WriterException
+import com.google.zxing.common.BitMatrix
+import com.google.zxing.qrcode.QRCodeWriter
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
+import java.util.Hashtable
 
 /**
  * Servicio para manejar funcionalidades de códigos QR
  * Implementa la lógica de negocio para decodificar y procesar QRs
  */
-class QRServiceModel {
+class QRServiceModel(private val context: Context) {
     
     companion object {
         private const val TAG = "QRService"
@@ -113,7 +127,8 @@ class QRServiceModel {
      */
     fun validarExpiracion(datosQR: AsistenciaController.DatosQR): Boolean {
         // Por ahora, todos los QR son válidos
-        // En el futuro se puede implementar validación de tiempo
+        // En el futuro se puede implementar validación de tiempo basada en datosQR.timestamp
+        Log.d(TAG, "Validando expiración para lista ID: ${datosQR.listaId}")
         return true
     }
     
@@ -133,33 +148,118 @@ class QRServiceModel {
         return "$QR_PREFIX$jsonString"
     }
 
-    fun generarQR(url: String, callback: (Bitmap?) -> Unit) {
+    fun generarQR(contenido: String, callback: (Bitmap?) -> Unit) {
         try {
-            Log.d(TAG, "Generando QR para: $url")
+            Log.d(TAG, "Generando QR para: $contenido")
             
-            // Crear un bitmap simple con el código como placeholder
-            val bitmap = Bitmap.createBitmap(200, 200, Bitmap.Config.RGB_565)
-            bitmap.eraseColor(android.graphics.Color.WHITE)
+            val writer = QRCodeWriter()
+            val hints = Hashtable<EncodeHintType, String>()
+            hints[EncodeHintType.CHARACTER_SET] = "UTF-8"
             
-            // En una implementación real, aquí usarías ZXing o similar para generar el QR
-            // Por ahora, generar un bitmap blanco como placeholder
+            val bitMatrix: BitMatrix = writer.encode(
+                contenido,
+                BarcodeFormat.QR_CODE,
+                400,
+                400,
+                hints
+            )
+            
+            val width = bitMatrix.width
+            val height = bitMatrix.height
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.RGB_565)
+            
+            for (x in 0 until width) {
+                for (y in 0 until height) {
+                    bitmap.setPixel(x, y, if (bitMatrix[x, y]) Color.BLACK else Color.WHITE)
+                }
+            }
             
             Log.d(TAG, "QR generado exitosamente")
             callback(bitmap)
+        } catch (e: WriterException) {
+            Log.e(TAG, "Error al escribir QR", e)
+            callback(null)
         } catch (e: Exception) {
             Log.e(TAG, "Error al generar QR", e)
             callback(null)
         }
     }
     
-    fun descargarQR(url: String, nombreArchivo: String, callback: (Boolean) -> Unit) {
-        // Implementación simple
+    fun descargarYCompartirQR(contenido: String, codigoAsistencia: String, callback: (Boolean) -> Unit) {
         try {
-            Log.d(TAG, "Descargando QR: $url como $nombreArchivo")
-            callback(true) // Simular éxito
+            Log.d(TAG, "Descargando y compartiendo QR para código: $codigoAsistencia")
+            
+            // Generar el QR
+            generarQR(contenido) { bitmap ->
+                if (bitmap != null) {
+                    // Guardar el bitmap en almacenamiento
+                    val nombreArchivo = "QR_Asistencia_$codigoAsistencia.png"
+                    val archivo = guardarBitmapEnAlmacenamiento(bitmap, nombreArchivo)
+                    
+                    if (archivo != null) {
+                        // Crear intent para compartir
+                        val shareIntent = crearIntentCompartir(archivo, codigoAsistencia)
+                        context.startActivity(Intent.createChooser(shareIntent, "Compartir QR de Asistencia"))
+                        callback(true)
+                    } else {
+                        Log.e(TAG, "Error al guardar archivo QR")
+                        callback(false)
+                    }
+                } else {
+                    Log.e(TAG, "Error al generar bitmap del QR")
+                    callback(false)
+                }
+            }
         } catch (e: Exception) {
-            Log.e(TAG, "Error al descargar QR", e)
+            Log.e(TAG, "Error al descargar y compartir QR", e)
             callback(false)
         }
+    }
+    
+    /**
+     * Guarda un bitmap en el almacenamiento externo
+     */
+    private fun guardarBitmapEnAlmacenamiento(bitmap: Bitmap, nombreArchivo: String): File? {
+        return try {
+            val directorio = File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "QR_Asistencia")
+            if (!directorio.exists()) {
+                directorio.mkdirs()
+            }
+            
+            val archivo = File(directorio, nombreArchivo)
+            val outputStream = FileOutputStream(archivo)
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, outputStream)
+            outputStream.flush()
+            outputStream.close()
+            
+            Log.d(TAG, "QR guardado en: ${archivo.absolutePath}")
+            archivo
+        } catch (e: IOException) {
+            Log.e(TAG, "Error al guardar bitmap", e)
+            null
+        }
+    }
+    
+    /**
+     * Crea un intent para compartir el archivo QR
+     */
+    private fun crearIntentCompartir(archivo: File, codigoAsistencia: String): Intent {
+        val shareIntent = Intent(Intent.ACTION_SEND)
+        shareIntent.type = "image/png"
+        
+        // Usar FileProvider para compartir el archivo de manera segura
+        val uri = androidx.core.content.FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            archivo
+        )
+        
+        shareIntent.putExtra(Intent.EXTRA_STREAM, uri)
+        shareIntent.putExtra(Intent.EXTRA_TEXT, 
+            "Código QR para asistencia\nCódigo manual: $codigoAsistencia\n\nEscanea el QR o ingresa el código para registrar tu asistencia.")
+        shareIntent.putExtra(Intent.EXTRA_SUBJECT, "Código de Asistencia - $codigoAsistencia")
+        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        
+        return shareIntent
     }
 }
