@@ -107,7 +107,8 @@ class PerfilController(vistaParam: PerfilView) {
                 // Actualizar el nombre en SharedPreferences si se cambió
                 val nuevoNombre = "${datosConvertidos["nombre"]} ${datosConvertidos["apellido"]}"
                 sharedPreferencesHelper.actualizarNombreUsuario(nuevoNombre)
-                
+
+
                 ResultadoActualizacion(
                     exitoso = true,
                     mensaje = "Perfil actualizado correctamente"
