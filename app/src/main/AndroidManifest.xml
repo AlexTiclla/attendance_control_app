@@ -12,6 +12,12 @@
     <!-- Permisos para cámara (escaneo QR) -->
     <uses-permission android:name="android.permission.CAMERA" />
     
+    <!-- Permisos para almacenamiento (exportación de archivos) -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    
     <!-- Características requeridas -->
     <uses-feature 
         android:name="android.hardware.camera" 
@@ -107,7 +113,12 @@
             android:exported="false"
             android:parentActivityName=".view.teacher.DocenteMainView" />
             
-        <!-- FileProvider para compartir archivos QR -->
+        <activity
+            android:name=".view.teacher.ExportarAsistenciaView"
+            android:exported="false"
+            android:parentActivityName=".view.teacher.DetalleListaView" />
+            
+        <!-- FileProvider para compartir archivos QR y exportaciones -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

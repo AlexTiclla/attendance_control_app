@@ -279,20 +279,16 @@ class JustificarAsistenciaView : AppCompatActivity() {
                                 upsert = false // No sobrescribir si existe
                         )
 
-                // 3. Obtener URL pública de la imagen
-                val publicUrl =
-                        supabase.storage
-                                .from("images")
-                                .createSignedUrl(
-                                        "justificaciones/$fileName",
-                                        expiresIn = 3600.seconds
-                                ) // URL válida por 1 hora
+                // 3. Guardar el path del archivo en lugar de la URL firmada
+                // Esto permite generar nuevas URLs firmadas cuando sea necesario
+                // Path: "justificaciones/justificacion_123_456_20251106153045.jpg"
+                val fotoPath = "justificaciones/$fileName"
 
-                // 4. Guardar justificación a través del controlador
+                // 4. Guardar justificación a través del controlador con el path del archivo
                 controller.enviarJustificacion(
                     estudianteId = estudianteId,
                     listaAsistenciaId = listaAsistenciaId,
-                    fotoUri = publicUrl,
+                    fotoUri = fotoPath, // Guardamos el path, no la URL firmada
                     descripcion = descripcion
                 )
 

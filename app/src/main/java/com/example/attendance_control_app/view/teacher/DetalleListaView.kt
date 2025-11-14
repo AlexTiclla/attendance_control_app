@@ -1,6 +1,7 @@
 package com.example.attendance_control_app.view.teacher
 
 import android.animation.ObjectAnimator
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -17,11 +18,17 @@ import com.example.attendance_control_app.model.entities.EstadoLista
 import com.example.attendance_control_app.model.data.JustificacionDAO
 import com.example.attendance_control_app.model.services.JustificacionService
 import com.example.attendance_control_app.view.adapters.EstudiantesAsistenciaAdapter
+import com.example.attendance_control_app.util.SupabaseHelper
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.*
 import coil.load
 import coil.transform.RoundedCornersTransformation
+import io.github.jan.supabase.storage.storage
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 
 /**
  * Actividad para mostrar el detalle de una lista de asistencia Muestra información de la lista y
@@ -43,6 +50,7 @@ class DetalleListaView : AppCompatActivity() {
     private lateinit var layoutTiempoReal: LinearLayout
     private lateinit var indicadorTiempoReal: View
     private lateinit var rvEstudiantes: RecyclerView
+    private lateinit var btnExportar: Button
     private lateinit var btnVolver: Button
 
     // Datos
@@ -123,6 +131,7 @@ class DetalleListaView : AppCompatActivity() {
         layoutTiempoReal = findViewById(R.id.layoutTiempoReal)
         indicadorTiempoReal = findViewById(R.id.indicadorTiempoReal)
         rvEstudiantes = findViewById(R.id.rvEstudiantes)
+        btnExportar = findViewById(R.id.btnExportar)
         btnVolver = findViewById(R.id.btnVolver)
     }
 
@@ -144,6 +153,11 @@ class DetalleListaView : AppCompatActivity() {
         }
         rvEstudiantes.layoutManager = LinearLayoutManager(this)
         rvEstudiantes.adapter = adapter
+
+        // Configurar listener del botón exportar
+        btnExportar.setOnClickListener {
+            abrirExportarAsistencia()
+        }
 
         // Configurar listener del botón volver
         btnVolver.setOnClickListener { finish() }
@@ -189,13 +203,83 @@ class DetalleListaView : AppCompatActivity() {
                     // Mostrar descripción
                     txtDescripcionJustificacion.text = justificacion.descripcion
                     
-                    // Cargar imagen desde URL usando Coil
-                    imgFotoJustificacion.load(justificacion.fotoUri) {
-                        crossfade(true)
-                        placeholder(android.R.drawable.ic_menu_gallery)
-                        error(android.R.drawable.stat_notify_error)
-                        transformations(RoundedCornersTransformation(16f))
+                    // Generar nueva URL firmada desde el path almacenado
+                    // Esto soluciona el problema de URLs expiradas
+                    try {
+                        // Obtener cliente de Supabase en el hilo principal (requerido)
+                        val supabase = SupabaseHelper.getClient()
+                        val fotoPath = justificacion.fotoUri // Puede ser path o URL completa
+                        
+                        Log.d("DetalleListaView", "Foto path/URI almacenado: $fotoPath")
+                        
+                        // Si ya es una URL completa (contiene http:// o https://), usarla directamente
+                        // Si es un path (ej: "justificaciones/archivo.jpg"), generar URL firmada
+                        val fotoUrl = if (fotoPath.startsWith("http://") || fotoPath.startsWith("https://")) {
+                            Log.d("DetalleListaView", "Es una URL completa, usando directamente: $fotoPath")
+                            fotoPath
+                        } else {
+                            Log.d("DetalleListaView", "Es un path, generando URL firmada para: $fotoPath")
+                            
+                            try {
+                                // Generar URL firmada válida por 1 hora (operación de red en IO)
+                                val signedUrlPath = withContext(Dispatchers.IO) {
+                                    supabase.storage
+                                        .from("images")
+                                        .createSignedUrl(
+                                            path = fotoPath,
+                                            expiresIn = 1.hours
+                                        )
+                                }
+                                Log.d("DetalleListaView", "URL firmada generada (path relativo): $signedUrlPath")
+                                
+                                // Construir URL completa: el path relativo necesita la base URL de Supabase
+                                val supabaseUrl = com.example.attendance_control_app.BuildConfig.SUPABASE_URL
+                                val fullUrl = if (signedUrlPath.startsWith("http://") || signedUrlPath.startsWith("https://")) {
+                                    signedUrlPath
+                                } else {
+                                    // Construir URL completa: {BASE_URL}/storage/v1/{signedPath}
+                                    "$supabaseUrl/storage/v1/$signedUrlPath"
+                                }
+                                Log.d("DetalleListaView", "URL completa construida: $fullUrl")
+                                fullUrl
+                            } catch (e: Exception) {
+                                Log.e("DetalleListaView", "Error al generar URL firmada: ${e.message}", e)
+                                e.printStackTrace()
+                                throw e
+                            }
+                        }
+                        
+                        Log.d("DetalleListaView", "URL final para cargar imagen: $fotoUrl")
+                        
+                        // Cargar imagen desde URL usando Coil
+                        imgFotoJustificacion.load(fotoUrl) {
+                            crossfade(true)
+                            placeholder(android.R.drawable.ic_menu_gallery)
+                            error(android.R.drawable.stat_notify_error)
+                            transformations(RoundedCornersTransformation(16f))
+                            listener(
+                                onSuccess = { _, _ ->
+                                    Log.d("DetalleListaView", "Imagen cargada exitosamente desde: $fotoUrl")
+                                },
+                                onError = { _, result ->
+                                    Log.e("DetalleListaView", "Error al cargar imagen con Coil: ${result.throwable.message}")
+                                    Log.e("DetalleListaView", "URL que falló: $fotoUrl")
+                                    result.throwable.printStackTrace()
+                                }
+                            )
+                        }
+                    } catch (e: Exception) {
+                        Log.e("DetalleListaView", "Error al generar/cargar imagen: ${e.message}", e)
+                        e.printStackTrace()
+                        // Mostrar error en la imagen
+                        imgFotoJustificacion.setImageResource(android.R.drawable.stat_notify_error)
+                        Toast.makeText(
+                            this@DetalleListaView,
+                            "Error al cargar la imagen: ${e.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
                     }
+                    
                     imgFotoJustificacion.contentDescription = "Foto de justificación del estudiante"
                 } else {
                     lblNombreEstudiante.text = "Estudiante: ${estudianteAsistencia.estudiante.id}"
@@ -448,6 +532,17 @@ class DetalleListaView : AppCompatActivity() {
     private fun detenerActualizacionTiempoReal() {
         actualizacionRunnable?.let { runnable -> handler.removeCallbacks(runnable) }
         modoTiempoReal = false
+    }
+
+    /**
+     * Abre la actividad para exportar la lista de asistencia.
+     * Pasa el ID de la lista actual a la nueva actividad.
+     */
+    private fun abrirExportarAsistencia() {
+        Log.d("DetalleListaActivity", "Abriendo exportación para lista $listaId")
+        val intent = Intent(this, ExportarAsistenciaView::class.java)
+        intent.putExtra(ExportarAsistenciaView.EXTRA_LISTA_ID, listaId)
+        startActivity(intent)
     }
 
     override fun onDestroy() {
