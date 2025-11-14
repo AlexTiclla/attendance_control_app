@@ -6,6 +6,7 @@ import io.github.jan.supabase.gotrue.GoTrue
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.realtime.Realtime
 import io.github.jan.supabase.storage.Storage
+import com.example.attendance_control_app.BuildConfig
 
 /**
  * Helper para configurar y obtener el cliente de Supabase
@@ -13,8 +14,8 @@ import io.github.jan.supabase.storage.Storage
 object SupabaseHelper {
     
     // Configuración de Supabase - TODO: Mover a variables de entorno
-    private const val SUPABASE_URL = "https://your-project.supabase.co"
-    private const val SUPABASE_ANON_KEY = "your-anon-key"
+    private const val SUPABASE_URL = BuildConfig.SUPABASE_URL
+    private const val SUPABASE_ANON_KEY = BuildConfig.SUPABASE_ANON_KEY
     
     private var client: SupabaseClient? = null
     

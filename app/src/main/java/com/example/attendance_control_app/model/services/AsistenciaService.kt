@@ -9,6 +9,7 @@ import com.example.attendance_control_app.model.entities.Estudiante
 import com.example.attendance_control_app.model.entities.Grupo
 import com.example.attendance_control_app.model.entities.Materia
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -16,11 +17,12 @@ import kotlinx.coroutines.withContext
 /**
  * Servicio para manejar lógica de negocio de asistencia
  */
-class AsistenciaServiceModel(private val asistenciaDAO: AsistenciaDAOFuncional) {
+class AsistenciaService(private val asistenciaDAO: AsistenciaDAOFuncional) {
     
     companion object {
         private const val TAG = "AsistenciaService"
         private const val RADIO_PERMITIDO = 20.0f // 20 metros
+        private const val MARGEN_TOLERANCIA_MINUTOS = 1 // Margen de tolerancia para considerar "presente"
     }
     
     /**
@@ -91,9 +93,12 @@ class AsistenciaServiceModel(private val asistenciaDAO: AsistenciaDAOFuncional) 
                     )
                 }
                 
-                // Crear detalle de asistencia
+                // Determinar estado automáticamente basándose en la hora de registro
+                val estadoAsistencia = determinarEstadoAsistencia(listaAsistencia)
+                
+                // Crear detalle de asistencia con estado determinado automáticamente
                 val detalle = DetalleLista(
-                    presente = true,
+                    estadoAsistencia = estadoAsistencia,
                     lugar = "${ubicacionActual.latitude}, ${ubicacionActual.longitude}",
                     horaEscaneada = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
                     estudianteId = estudianteId,
@@ -120,9 +125,16 @@ class AsistenciaServiceModel(private val asistenciaDAO: AsistenciaDAOFuncional) 
                         // Aún así continuamos porque el detalle se guardó
                     }
           
+                    // Mensaje personalizado según el estado
+                    val mensajeEstado = when (estadoAsistencia) {
+                        "presente" -> "Asistencia registrada: Presente ✓"
+                        "tarde" -> "Asistencia registrada: Tarde (llegaste después de los $MARGEN_TOLERANCIA_MINUTOS minutos de tolerancia)"
+                        else -> "Asistencia registrada exitosamente"
+                    }
+                    
                     ResultadoAsistencia(
                         exitoso = true,
-                        mensaje = "Asistencia registrada exitosamente",
+                        mensaje = mensajeEstado,
                         detalleId = detalleId
                     )
                 } catch (e: Exception) {
@@ -247,6 +259,62 @@ class AsistenciaServiceModel(private val asistenciaDAO: AsistenciaDAOFuncional) 
      */
     private fun calcularDistancia(ubicacion1: Location, ubicacion2: Location): Float {
         return ubicacion1.distanceTo(ubicacion2)
+    }
+    
+    /**
+     * Determina el estado de asistencia basándose en la hora de registro
+     * - Si registra ANTES de la hora de inicio o dentro de los primeros 15 minutos: "presente"
+     * - Si registra después de 15 minutos desde el inicio: "tarde"
+     * 
+     * @param lista La lista de asistencia con la hora de inicio
+     * @return El estado de asistencia ("presente" o "tarde")
+     */
+    private fun determinarEstadoAsistencia(lista: ListaAsistencia): String {
+        try {
+            val horaActual = LocalTime.now()
+            val horaInicio = LocalTime.parse(lista.horaInicio, DateTimeFormatter.ofPattern("HH:mm:ss"))
+            
+            // Calcular minutos transcurridos desde el inicio de la clase
+            val minutosTranscurridos = java.time.Duration.between(horaInicio, horaActual).toMinutes()
+            
+            Log.d(TAG, "==========================================")
+            Log.d(TAG, "DETERMINANDO ESTADO DE ASISTENCIA")
+            Log.d(TAG, "Hora de inicio de clase: $horaInicio")
+            Log.d(TAG, "Hora actual de registro: $horaActual")
+            Log.d(TAG, "Minutos transcurridos desde inicio: $minutosTranscurridos")
+            Log.d(TAG, "Margen de tolerancia: $MARGEN_TOLERANCIA_MINUTOS minutos")
+            Log.d(TAG, "==========================================")
+            
+            // Lógica corregida:
+            // - Si minutosTranscurridos es NEGATIVO: llegó temprano -> PRESENTE
+            // - Si minutosTranscurridos es entre 0 y 15: llegó dentro del margen -> PRESENTE
+            // - Si minutosTranscurridos es mayor a 15: llegó tarde -> TARDE
+            
+            val estado = when {
+                minutosTranscurridos < 0 -> {
+                    Log.d(TAG, "✓ Estado: PRESENTE (llegó ${-minutosTranscurridos} minutos antes de la hora de inicio)")
+                    "presente"
+                }
+                minutosTranscurridos <= MARGEN_TOLERANCIA_MINUTOS -> {
+                    Log.d(TAG, "✓ Estado: PRESENTE (llegó $minutosTranscurridos minutos después del inicio, dentro del margen)")
+                    "presente"
+                }
+                else -> {
+                    Log.d(TAG, "✗ Estado: TARDE (llegó $minutosTranscurridos minutos después del inicio, fuera del margen)")
+                    "tarde"
+                }
+            }
+            
+            Log.d(TAG, "Estado final determinado: ${estado.uppercase()}")
+            return estado
+            
+        } catch (e: Exception) {
+            Log.e(TAG, "ERROR al determinar estado de asistencia", e)
+            Log.e(TAG, "Hora de inicio recibida: ${lista.horaInicio}")
+            Log.e(TAG, "Usando PRESENTE como valor por defecto")
+            // En caso de error al parsear, usar presente como valor por defecto
+            return "presente"
+        }
     }
     
     /**

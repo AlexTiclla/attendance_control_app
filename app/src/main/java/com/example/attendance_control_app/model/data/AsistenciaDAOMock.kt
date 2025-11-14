@@ -138,9 +138,10 @@ class AsistenciaDAOMock {
         try {
             Log.d(TAG, "Actualizando contador de asistencia para lista: $idLista")
             delay(200) // Simular latencia de red
-            
-            val cantidadAsistencia = detallesLista.count { it.listaAsistenciaId == idLista && it.presente }
-            
+
+            // CAMBIO: Contar asistencias (presente y tarde)
+            val cantidadAsistencia = detallesLista.count { it.listaAsistenciaId == idLista && it.estaPresente() }
+
             // Actualizar la lista
             val indice = listasAsistencia.indexOfFirst { it.id == idLista }
             if (indice != -1) {

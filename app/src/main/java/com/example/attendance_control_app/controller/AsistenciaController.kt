@@ -5,8 +5,8 @@ import android.location.Location
 import android.util.Log
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
-import com.example.attendance_control_app.model.services.AsistenciaServiceModel
-import com.example.attendance_control_app.model.services.GeolocalizacionServiceModel
+import com.example.attendance_control_app.model.services.AsistenciaService
+import com.example.attendance_control_app.model.services.GeolocalizacionService
 import com.example.attendance_control_app.model.data.AsistenciaDAOFuncional
 import com.example.attendance_control_app.util.SharedPreferencesHelper
 
@@ -26,8 +26,8 @@ class AsistenciaController(vistaParam: Activity) {
     
     // === MODELO (Model) ===
     // Los servicios que representan el modelo de datos y lógica de negocio
-    private val asistenciaServiceModel: AsistenciaServiceModel
-    private val geolocalizacionServiceModel: GeolocalizacionServiceModel
+    private val AsistenciaService: AsistenciaService
+    private val geolocalizacionService: GeolocalizacionService
 
 
     private val sharedPreferencesHelper: SharedPreferencesHelper
@@ -35,8 +35,8 @@ class AsistenciaController(vistaParam: Activity) {
     init {
         // Inicializar servicios
         val asistenciaDAO = AsistenciaDAOFuncional()
-        asistenciaServiceModel = AsistenciaServiceModel(asistenciaDAO)
-        geolocalizacionServiceModel = GeolocalizacionServiceModel(vista)
+        AsistenciaService = AsistenciaService(asistenciaDAO)
+        geolocalizacionService = GeolocalizacionService(vista)
         sharedPreferencesHelper = SharedPreferencesHelper(vista)
     }
     
@@ -70,7 +70,7 @@ class AsistenciaController(vistaParam: Activity) {
                         return@launch
                     }
                     
-                    val estudiante = asistenciaServiceModel.buscarEstudiantePorUsuarioId(usuarioId)
+                    val estudiante = AsistenciaService.buscarEstudiantePorUsuarioId(usuarioId)
                     if (estudiante == null) {
                         onResult(ResultadoAsistencia(
                             exitoso = false,
@@ -80,7 +80,7 @@ class AsistenciaController(vistaParam: Activity) {
                     }
                     
                     // Validar código y obtener lista
-                    val lista = asistenciaServiceModel.validarCodigo(codigo)
+                    val lista = AsistenciaService.validarCodigo(codigo)
                     if (lista == null) {
                         onResult(ResultadoAsistencia(
                             exitoso = false,
@@ -90,7 +90,7 @@ class AsistenciaController(vistaParam: Activity) {
                     }
                     
                     // Obtener ubicación actual
-                    val ubicacionActual = geolocalizacionServiceModel.obtenerUbicacionActual()
+                    val ubicacionActual = geolocalizacionService.obtenerUbicacionActual()
                     if (ubicacionActual == null) {
                         onResult(ResultadoAsistencia(
                             exitoso = false,
@@ -101,7 +101,7 @@ class AsistenciaController(vistaParam: Activity) {
                     
                     // Validar ubicación
                     val ubicacionAula = crearUbicacionAula() // Crear ubicación del aula accede a los modelos>servicios de geolocalizacion
-                    if (!asistenciaServiceModel.validarUbicacion(ubicacionActual, ubicacionAula)) {
+                    if (!AsistenciaService.validarUbicacion(ubicacionActual, ubicacionAula)) {
                         val distancia = ubicacionActual.distanceTo(ubicacionAula)
                         onResult(ResultadoAsistencia(
                             exitoso = false,
@@ -111,7 +111,7 @@ class AsistenciaController(vistaParam: Activity) {
                     }
                     
                     // Registrar asistencia
-                    val resultado = asistenciaServiceModel.registrarAsistencia(
+                    val resultado = AsistenciaService.registrarAsistencia(
                         estudiante.id!!, 
                         lista, 
                         ubicacionActual
@@ -156,7 +156,7 @@ class AsistenciaController(vistaParam: Activity) {
                         return@launch
                     }
                     
-                    val estudiante = asistenciaServiceModel.buscarEstudiantePorUsuarioId(usuarioId)
+                    val estudiante = AsistenciaService.buscarEstudiantePorUsuarioId(usuarioId)
                     if (estudiante == null) {
                         onResult(ResultadoAsistencia(
                             exitoso = false,
@@ -186,7 +186,7 @@ class AsistenciaController(vistaParam: Activity) {
                     }
                     
                     // Obtener ubicación actual
-                    val ubicacionActual = geolocalizacionServiceModel.obtenerUbicacionActual()
+                    val ubicacionActual = geolocalizacionService.obtenerUbicacionActual()
                     if (ubicacionActual == null) {
                         onResult(ResultadoAsistencia(
                             exitoso = false,
@@ -197,7 +197,7 @@ class AsistenciaController(vistaParam: Activity) {
                     
                     // Validar ubicación
                     val ubicacionAula = crearUbicacionAula()
-                    if (!asistenciaServiceModel.validarUbicacion(ubicacionActual, ubicacionAula)) {
+                    if (!AsistenciaService.validarUbicacion(ubicacionActual, ubicacionAula)) {
                         val distancia = ubicacionActual.distanceTo(ubicacionAula)
                         onResult(ResultadoAsistencia(
                             exitoso = false,
@@ -207,7 +207,7 @@ class AsistenciaController(vistaParam: Activity) {
                     }
                     
                     // Registrar asistencia
-                    val resultado = asistenciaServiceModel.registrarAsistencia(
+                    val resultado = AsistenciaService.registrarAsistencia(
                         estudiante.id!!, 
                         lista, 
                         ubicacionActual
@@ -233,7 +233,7 @@ class AsistenciaController(vistaParam: Activity) {
     /**
      * Obtiene el historial de asistencias del estudiante actual
      */
-    fun obtenerHistorialEstudiante(onResult: (List<AsistenciaServiceModel.DetalleAsistenciaCompleto>) -> Unit) {
+    fun obtenerHistorialEstudiante(onResult: (List<AsistenciaService.DetalleAsistenciaCompleto>) -> Unit) {
         if (vista is androidx.lifecycle.LifecycleOwner) {
             vista.lifecycleScope.launch {
                 try {
@@ -247,7 +247,7 @@ class AsistenciaController(vistaParam: Activity) {
                         return@launch
                     }
                     
-                    val estudiante = asistenciaServiceModel.buscarEstudiantePorUsuarioId(usuarioId)
+                    val estudiante = AsistenciaService.buscarEstudiantePorUsuarioId(usuarioId)
                     if (estudiante == null) {
                         Log.w(TAG, "No se encontró información del estudiante")
                         onResult(emptyList())
@@ -255,7 +255,7 @@ class AsistenciaController(vistaParam: Activity) {
                     }
                     
                     // Obtener historial
-                    val historial = asistenciaServiceModel.buscarAsistenciasPorEstudiante(estudiante.id!!)
+                    val historial = AsistenciaService.buscarAsistenciasPorEstudiante(estudiante.id!!)
                     Log.d(TAG, "Historial obtenido: ${historial.size} registros")
                     
                     onResult(historial)
@@ -281,8 +281,8 @@ class AsistenciaController(vistaParam: Activity) {
      */
     private fun crearUbicacionAula(): Location {
         val ubicacionAula = Location("aula")
-        ubicacionAula.latitude = GeolocalizacionServiceModel.AULA_LATITUD
-        ubicacionAula.longitude = GeolocalizacionServiceModel.AULA_LONGITUD
+        ubicacionAula.latitude = GeolocalizacionService.AULA_LATITUD
+        ubicacionAula.longitude = GeolocalizacionService.AULA_LONGITUD
         return ubicacionAula
     }
     

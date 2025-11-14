@@ -2,7 +2,7 @@ package com.example.attendance_control_app.controller
 
 import android.util.Log
 import com.example.attendance_control_app.MainActivity
-import com.example.attendance_control_app.model.services.AuthServiceModel
+import com.example.attendance_control_app.model.services.AuthService
 import com.example.attendance_control_app.util.SharedPreferencesHelper
 
 /**
@@ -21,12 +21,12 @@ class MainController(vistaParam: MainActivity) {
     
     // === MODELO (Model) ===
     // Los servicios que representan el modelo de datos y lógica de negocio
-    private val authServiceModel = AuthServiceModel()
+    private val AuthService = AuthService()
     private val sharedPreferencesHelper = SharedPreferencesHelper(vista)
     
     init {
         // Inicializar el servicio con el helper de SharedPreferences
-        authServiceModel.inicializar(sharedPreferencesHelper)
+        AuthService.inicializar(sharedPreferencesHelper)
     }
     
     /**
@@ -35,7 +35,7 @@ class MainController(vistaParam: MainActivity) {
      */
     fun estaLogueado(): Boolean {
         return try {
-            authServiceModel.estaLogueado()
+            AuthService.estaLogueado()
         } catch (e: Exception) {
             Log.e("MainController", "Error al verificar sesión: ${e.message}")
             false
@@ -49,7 +49,7 @@ class MainController(vistaParam: MainActivity) {
     fun obtenerTipoUsuarioActual(): String? {
         return try {
             if (estaLogueado()) {
-                authServiceModel.obtenerTipoUsuario()
+                AuthService.obtenerTipoUsuario()
             } else {
                 null
             }
@@ -66,7 +66,7 @@ class MainController(vistaParam: MainActivity) {
     fun obtenerIdUsuarioActual(): Long {
         return try {
             if (estaLogueado()) {
-                authServiceModel.obtenerUsuarioId()
+                AuthService.obtenerUsuarioId()
             } else {
                 -1L
             }
@@ -83,7 +83,7 @@ class MainController(vistaParam: MainActivity) {
     fun obtenerIdTipoUsuarioActual(): Long {
         return try {
             if (estaLogueado()) {
-                authServiceModel.obtenerIdTipoUsuario()
+                AuthService.obtenerIdTipoUsuario()
             } else {
                 -1L
             }
@@ -102,7 +102,7 @@ class MainController(vistaParam: MainActivity) {
             Log.d("MainController", "Cerrando sesión del usuario")
             
             // Invalidar sesión en el servicio
-            val invalidacionExitosa = authServiceModel.invalidarSesion()
+            val invalidacionExitosa = AuthService.invalidarSesion()
             
             Log.i("MainController", "Sesión cerrada exitosamente desde MainActivity")
             invalidacionExitosa
@@ -151,7 +151,7 @@ class MainController(vistaParam: MainActivity) {
     fun obtenerNombreUsuarioActual(): String? {
         return try {
             if (estaLogueado()) {
-                authServiceModel.obtenerNombreUsuario()
+                AuthService.obtenerNombreUsuario()
             } else {
                 null
             }

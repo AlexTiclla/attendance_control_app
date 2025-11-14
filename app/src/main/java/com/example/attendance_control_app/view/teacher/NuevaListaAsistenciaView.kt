@@ -1,5 +1,6 @@
 package com.example.attendance_control_app.view.teacher
 
+import android.app.TimePickerDialog
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -103,6 +104,16 @@ class NuevaListaAsistenciaView : AppCompatActivity() {
             }
         }
         
+        // Listener para seleccionar hora de inicio
+        etHoraInicio.setOnClickListener {
+            mostrarTimePickerHoraInicio()
+        }
+        
+        // Listener para seleccionar hora de fin
+        etHoraFin.setOnClickListener {
+            mostrarTimePickerHoraFin()
+        }
+        
         // Listener para crear lista
         btnCrearLista.setOnClickListener {
             crearListaAsistencia()
@@ -112,6 +123,48 @@ class NuevaListaAsistenciaView : AppCompatActivity() {
         btnCancelar.setOnClickListener {
             finish()
         }
+    }
+    
+    /**
+     * Muestra un TimePicker para seleccionar la hora de inicio
+     */
+    private fun mostrarTimePickerHoraInicio() {
+        // Obtener hora actual o la que ya está seleccionada
+        val horaActual = etHoraInicio.text.toString()
+        val (hora, minuto) = if (horaActual.isNotEmpty() && validarFormatoHora(horaActual)) {
+            val partes = horaActual.split(":")
+            Pair(partes[0].toInt(), partes[1].toInt())
+        } else {
+            Pair(8, 0) // Hora por defecto: 08:00
+        }
+        
+        TimePickerDialog(this, { _, horaSel, minutoSel ->
+            // Formatear la hora seleccionada en formato HH:mm:ss
+            val horaFormateada = String.format("%02d:%02d:00", horaSel, minutoSel)
+            etHoraInicio.setText(horaFormateada)
+            Log.d("NuevaListaAsistenciaActivity", "Hora inicio seleccionada: $horaFormateada")
+        }, hora, minuto, true).show()
+    }
+    
+    /**
+     * Muestra un TimePicker para seleccionar la hora de fin
+     */
+    private fun mostrarTimePickerHoraFin() {
+        // Obtener hora actual o la que ya está seleccionada
+        val horaActual = etHoraFin.text.toString()
+        val (hora, minuto) = if (horaActual.isNotEmpty() && validarFormatoHora(horaActual)) {
+            val partes = horaActual.split(":")
+            Pair(partes[0].toInt(), partes[1].toInt())
+        } else {
+            Pair(10, 0) // Hora por defecto: 10:00
+        }
+        
+        TimePickerDialog(this, { _, horaSel, minutoSel ->
+            // Formatear la hora seleccionada en formato HH:mm:ss
+            val horaFormateada = String.format("%02d:%02d:00", horaSel, minutoSel)
+            etHoraFin.setText(horaFormateada)
+            Log.d("NuevaListaAsistenciaActivity", "Hora fin seleccionada: $horaFormateada")
+        }, hora, minuto, true).show()
     }
     
     /**
@@ -164,7 +217,7 @@ class NuevaListaAsistenciaView : AppCompatActivity() {
     }
     
     /**
-     * Crea la lista de asistencia
+     * Crea la lista de asistencia con horarios dinámicos
      */
     private fun crearListaAsistencia() {
         if (grupoSeleccionado == null) {
@@ -172,12 +225,28 @@ class NuevaListaAsistenciaView : AppCompatActivity() {
             return
         }
         
-        Log.d("NuevaListaAsistenciaActivity", "Creando lista de asistencia para grupo: ${grupoSeleccionado!!.nombre}")
+        // Obtener horas de los campos (editables por el usuario)
+        val horaInicio = etHoraInicio.text.toString().trim()
+        val horaFin = etHoraFin.text.toString().trim()
+        
+        // Validar formato de horas
+        if (horaInicio.isEmpty() || horaFin.isEmpty()) {
+            Toast.makeText(this, "Debe especificar hora de inicio y fin", Toast.LENGTH_SHORT).show()
+            return
+        }
+        
+        if (!validarFormatoHora(horaInicio) || !validarFormatoHora(horaFin)) {
+            Toast.makeText(this, "Formato de hora inválido. Use HH:mm:ss (ej: 08:00:00)", Toast.LENGTH_SHORT).show()
+            return
+        }
+        
+        Log.d("NuevaListaAsistenciaActivity", "Creando lista - Grupo: ${grupoSeleccionado!!.nombre}, Horas: $horaInicio - $horaFin")
         
         btnCrearLista.isEnabled = false
         btnCrearLista.text = "Creando..."
         
-        listaAsistenciaController.crearListaAsistencia(grupoSeleccionado!!) { listaCreada ->
+        // Crear lista con horas personalizadas (sintaxis trailing lambda)
+        listaAsistenciaController.crearListaAsistencia(grupoSeleccionado!!, horaInicio, horaFin) { listaCreada ->
             runOnUiThread {
                 btnCrearLista.isEnabled = true
                 btnCrearLista.text = "Crear Lista de Asistencia"
@@ -198,6 +267,18 @@ class NuevaListaAsistenciaView : AppCompatActivity() {
                     Toast.makeText(this, "Error al crear la lista de asistencia", Toast.LENGTH_SHORT).show()
                 }
             }
+        }
+    }
+    
+    /**
+     * Valida que una hora tenga el formato HH:mm:ss
+     */
+    private fun validarFormatoHora(hora: String): Boolean {
+        return try {
+            val regex = Regex("^([0-1][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])$")
+            regex.matches(hora)
+        } catch (e: Exception) {
+            false
         }
     }
     

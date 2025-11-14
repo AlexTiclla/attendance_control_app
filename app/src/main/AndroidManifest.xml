@@ -81,6 +81,11 @@
             android:exported="false"
             android:parentActivityName=".view.student.EstudianteMainView" />
             
+        <activity
+            android:name=".view.student.JustificarAsistenciaView"
+            android:exported="false"
+            android:parentActivityName=".view.student.SeleccionarTipoRegistroView" />
+            
         <!-- Actividades de docente -->
         <activity
             android:name=".view.teacher.NuevaListaAsistenciaView"

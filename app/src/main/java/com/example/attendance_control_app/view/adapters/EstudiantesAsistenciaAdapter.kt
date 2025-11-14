@@ -1,5 +1,6 @@
 package com.example.attendance_control_app.view.adapters
 
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -8,13 +9,16 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.attendance_control_app.R
 import com.example.attendance_control_app.model.entities.DetalleLista
 import com.example.attendance_control_app.model.entities.Estudiante
+import com.example.attendance_control_app.util.EstadoAsistenciaUtil
 import java.text.SimpleDateFormat
 import java.util.*
 
 /**
  * Adapter para mostrar la lista de estudiantes con su asistencia
  */
-class EstudiantesAsistenciaAdapter : RecyclerView.Adapter<EstudiantesAsistenciaAdapter.EstudianteViewHolder>() {
+class EstudiantesAsistenciaAdapter(
+    private val onJustificacionClick: ((EstudianteAsistencia) -> Unit)? = null
+) : RecyclerView.Adapter<EstudiantesAsistenciaAdapter.EstudianteViewHolder>() {
     
     // Datos que combina información del estudiante y su detalle de asistencia
     data class EstudianteAsistencia(
@@ -39,7 +43,22 @@ class EstudiantesAsistenciaAdapter : RecyclerView.Adapter<EstudiantesAsistenciaA
     }
     
     override fun onBindViewHolder(holder: EstudianteViewHolder, position: Int) {
-        holder.bind(estudiantesAsistencia[position])
+        val estudianteAsistencia = estudiantesAsistencia[position]
+        holder.bind(estudianteAsistencia)
+        
+        // Configurar click solo si está justificado
+        if (estudianteAsistencia.detalle.estadoAsistencia == "justificado") {
+            holder.itemView.setOnClickListener {
+                onJustificacionClick?.invoke(estudianteAsistencia)
+            }
+            // Indicar visualmente que es clickeable
+            holder.itemView.isClickable = true
+            holder.itemView.isFocusable = true
+        } else {
+            holder.itemView.setOnClickListener(null)
+            holder.itemView.isClickable = false
+            holder.itemView.isFocusable = false
+        }
     }
     
     override fun getItemCount(): Int = estudiantesAsistencia.size
@@ -66,28 +85,29 @@ class EstudiantesAsistenciaAdapter : RecyclerView.Adapter<EstudiantesAsistenciaA
             // Información de la asistencia
             lblHoraAsistencia.text = formatearHora(detalle.horaEscaneada)
             lblLugarAsistencia.text = "Lugar: ${detalle.lugar}"
-            
-            // Estado de asistencia
-            lblEstadoAsistencia.text = if (detalle.presente) "PRESENTE" else "AUSENTE"
-            lblEstadoAsistencia.setTextColor(
-                itemView.context.getColor(
-                    if (detalle.presente) android.R.color.holo_green_dark
-                    else android.R.color.holo_red_dark
-                )
-            )
+
+            // CAMBIO: Estado de asistencia con nuevo sistema de estados
+            lblEstadoAsistencia.text = EstadoAsistenciaUtil.obtenerTexto(detalle.estadoAsistencia).uppercase()
+            val colorHex = EstadoAsistenciaUtil.obtenerColor(detalle.estadoAsistencia)
+            lblEstadoAsistencia.setTextColor(Color.parseColor(colorHex))
         }
         
         /**
          * Formatea la hora de escaneo para mostrar solo hora y minutos
          */
         private fun formatearHora(horaEscaneada: String): String {
+            // Si no hay hora (estudiante ausente sin registro), mostrar mensaje apropiado
+            if (horaEscaneada.isEmpty() || horaEscaneada.isBlank()) {
+                return "Hora: --:--"
+            }
+            
             return try {
                 val formatoEntrada = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
                 val formatoSalida = SimpleDateFormat("HH:mm", Locale.getDefault())
                 val fecha = formatoEntrada.parse(horaEscaneada)
                 "Hora: ${formatoSalida.format(fecha!!)}"
             } catch (e: Exception) {
-                "Hora: $horaEscaneada"
+                "Hora: --:--"
             }
         }
     }

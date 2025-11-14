@@ -597,13 +597,13 @@ import android.location.Location
 import android.util.Log
 import com.example.attendance_control_app.model.entities.ListaAsistencia
 import com.example.attendance_control_app.model.entities.Estudiante
-import com.example.attendance_control_app.model.services.QRServiceModel
+import com.example.attendance_control_app.model.services.QRService
 import com.example.attendance_control_app.controller.AsistenciaController
 
 /**
  * Estrategia para registrar asistencia mediante código QR
  */
-class EstrategiaQR(private val qrService: QRServiceModel) : EstrategiaRegistroAsistencia {
+class EstrategiaQR(private val qrService: QRService) : EstrategiaRegistroAsistencia {
 
     companion object {
         private const val TAG = "EstrategiaQR"
@@ -681,13 +681,13 @@ import android.location.Location
 import android.util.Log
 import com.example.attendance_control_app.model.entities.ListaAsistencia
 import com.example.attendance_control_app.model.entities.Estudiante
-import com.example.attendance_control_app.model.services.AsistenciaServiceModel
+import com.example.attendance_control_app.model.services.AsistenciaService
 
 /**
  * Estrategia para registrar asistencia mediante código manual
  */
 class EstrategiaManual(
-    private val asistenciaService: AsistenciaServiceModel
+    private val asistenciaService: AsistenciaService
 ) : EstrategiaRegistroAsistencia {
 
     companion object {
@@ -794,7 +794,7 @@ class EstrategiaNFC : EstrategiaRegistroAsistencia {
 
 #### 3. Servicio Coordinador con Strategy
 
-**Ubicación**: `model/services/RegistroAsistenciaServiceModel.kt` (NUEVO)
+**Ubicación**: `model/services/RegistroAsistenciaService.kt` (NUEVO)
 
 ```kotlin
 package com.example.attendance_control_app.model.services
@@ -813,7 +813,7 @@ import java.time.format.DateTimeFormatter
 /**
  * Servicio coordinador que usa el patrón Strategy para registro de asistencia
  */
-class RegistroAsistenciaServiceModel(
+class RegistroAsistenciaService(
     private val asistenciaDAO: AsistenciaDAOFuncional
 ) {
     companion object {
@@ -968,8 +968,8 @@ class RegistroAsistenciaServiceModel(
      */
     private fun validarUbicacion(ubicacion: Location): Boolean {
         val ubicacionAula = Location("aula").apply {
-            latitude = GeolocalizacionServiceModel.AULA_LATITUD
-            longitude = GeolocalizacionServiceModel.AULA_LONGITUD
+            latitude = GeolocalizacionService.AULA_LATITUD
+            longitude = GeolocalizacionService.AULA_LONGITUD
         }
 
         return ubicacion.distanceTo(ubicacionAula) <= RADIO_PERMITIDO
@@ -1018,10 +1018,10 @@ class AsistenciaController(vistaParam: Activity) {
     }
 
     private val vista: Activity = vistaParam
-    private val registroService: RegistroAsistenciaServiceModel
-    private val asistenciaServiceModel: AsistenciaServiceModel
-    private val geolocalizacionServiceModel: GeolocalizacionServiceModel
-    private val qrServiceModel: QRServiceModel
+    private val registroService: RegistroAsistenciaService
+    private val AsistenciaService: AsistenciaService
+    private val GeolocalizacionService: GeolocalizacionService
+    private val QRService: QRService
     private val sharedPreferencesHelper: SharedPreferencesHelper
 
     // Estrategias disponibles
@@ -1030,17 +1030,17 @@ class AsistenciaController(vistaParam: Activity) {
 
     init {
         val asistenciaDAO = AsistenciaDAOFuncional()
-        asistenciaServiceModel = AsistenciaServiceModel(asistenciaDAO)
-        geolocalizacionServiceModel = GeolocalizacionServiceModel(vista)
-        qrServiceModel = QRServiceModel(vista)
+        AsistenciaService = AsistenciaService(asistenciaDAO)
+        GeolocalizacionService = GeolocalizacionService(vista)
+        QRService = QRService(vista)
         sharedPreferencesHelper = SharedPreferencesHelper(vista)
 
         // Inicializar servicio de registro con patrón Strategy
-        registroService = RegistroAsistenciaServiceModel(asistenciaDAO)
+        registroService = RegistroAsistenciaService(asistenciaDAO)
 
         // Crear estrategias
-        estrategiaQR = EstrategiaQR(qrServiceModel)
-        estrategiaManual = EstrategiaManual(asistenciaServiceModel)
+        estrategiaQR = EstrategiaQR(QRService)
+        estrategiaManual = EstrategiaManual(AsistenciaService)
     }
 
     /**
@@ -1170,10 +1170,10 @@ class AsistenciaController(vistaParam: Activity) {
         val usuarioId = sharedPreferencesHelper.obtenerUsuarioId()
         if (usuarioId == -1L) return null
 
-        val estudiante = asistenciaServiceModel.buscarEstudiantePorUsuarioId(usuarioId)
+        val estudiante = AsistenciaService.buscarEstudiantePorUsuarioId(usuarioId)
             ?: return null
 
-        val ubicacion = geolocalizacionServiceModel.obtenerUbicacionActual()
+        val ubicacion = GeolocalizacionService.obtenerUbicacionActual()
             ?: return null
 
         return Pair(estudiante, ubicacion)
@@ -1284,9 +1284,9 @@ registroService.setEstrategia(estrategiaBiometria)
 - [ ] Tests unitarios de cada estrategia
 
 #### Día 2: Servicio Coordinador
-- [ ] Crear `RegistroAsistenciaServiceModel`
+- [ ] Crear `RegistroAsistenciaService`
 - [ ] Integrar con patrón State
-- [ ] Refactorizar `AsistenciaServiceModel` para delegar a estrategias
+- [ ] Refactorizar `AsistenciaService` para delegar a estrategias
 - [ ] Tests de integración entre State y Strategy
 
 #### Día 3: Refactorización del Controlador

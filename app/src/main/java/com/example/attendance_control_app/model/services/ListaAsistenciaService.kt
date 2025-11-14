@@ -15,7 +15,7 @@ import java.util.*
  * Servicio para el manejo de listas de asistencia
  * Implementa la lógica de negocio relacionada con la gestión de asistencias
  */
-class ListaAsistenciaServiceModel {
+class ListaAsistenciaService {
     
     private lateinit var sharedPreferencesHelper: SharedPreferencesHelper
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -84,12 +84,13 @@ class ListaAsistenciaServiceModel {
     }
     
     /**
-     * Crea una nueva lista de asistencia
+     * Crea una nueva lista de asistencia con horarios dinámicos.
+     * CAMBIO: Ahora acepta horas personalizadas en lugar de usar las del grupo.
      */
-    fun crearListaAsistencia(grupo: Grupo, callback: (ListaAsistencia?) -> Unit) {
+    fun crearListaAsistencia(grupo: Grupo, horaInicio: String, horaFin: String, callback: (ListaAsistencia?) -> Unit) {
         scope.launch {
             try {
-                Log.d("ListaAsistenciaService", "Creando lista para grupo: ${grupo.nombre}")
+                Log.d("ListaAsistenciaService", "Creando lista - Grupo: ${grupo.nombre}, Horas: $horaInicio - $horaFin")
                 
                 // Generar datos para la nueva lista
                 val fechaActual = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
@@ -98,11 +99,11 @@ class ListaAsistenciaServiceModel {
                 // Generar URL del QR que contenga JSON con información de la lista
                 val urlQr = generarUrlQR(grupo.id!!, fechaActual)
                 
-                // Crear objeto serializable para insertar
+                // Crear objeto serializable para insertar CON HORAS PERSONALIZADAS
                 val nuevaLista = ListaAsistencia(
                     fecha = fechaActual,
-                    horaInicio = grupo.horaInicio,
-                    horaFin = grupo.horaFin,
+                    horaInicio = horaInicio,  // Hora personalizada del docente
+                    horaFin = horaFin,        // Hora personalizada del docente
                     cantidadAsistencia = 0,
                     urlQr = urlQr,
                     grupoId = grupo.id!!,
@@ -201,7 +202,8 @@ class ListaAsistenciaServiceModel {
     }
     
     /**
-     * Obtiene el contador de asistencias de una lista
+     * Obtiene el contador de asistencias de una lista.
+     * CAMBIO: Ahora cuenta estados "presente" y "tarde" como asistencia.
      */
     fun obtenerContadorAsistencias(listaId: Long, callback: (Int) -> Unit) {
         scope.launch {
@@ -210,15 +212,15 @@ class ListaAsistenciaServiceModel {
                 val detalles = supabase.postgrest["detalle_lista"]
                     .select()
                     .decodeList<DetalleLista>()
-                    .filter { it.listaAsistenciaId == listaId && it.presente }
-                
+                    .filter { it.listaAsistenciaId == listaId && it.estaPresente() }
+
                 val contador = detalles.size
                 Log.d("ListaAsistenciaService", "Contador de asistencias: $contador")
-                
+
                 withContext(Dispatchers.Main) {
                     callback(contador)
                 }
-                
+
             } catch (e: Exception) {
                 Log.e("ListaAsistenciaService", "Error al obtener contador: ${e.message}")
                 withContext(Dispatchers.Main) {
@@ -258,40 +260,58 @@ class ListaAsistenciaServiceModel {
     }
     
     /**
-     * Obtiene los estudiantes que asistieron a una lista específica
+     * Obtiene TODOS los estudiantes del sistema con su estado de asistencia para una lista específica.
+     * Si un estudiante no tiene registro en detalle_lista, se muestra como "ausente".
+     * CAMBIO: Sistema broadcast - todos los estudiantes participan en todas las listas.
      */
     fun obtenerEstudiantesAsistencia(listaId: Long, callback: (List<EstudiantesAsistenciaAdapter.EstudianteAsistencia>?) -> Unit) {
         scope.launch {
             try {
                 Log.d("ListaAsistenciaService", "Obteniendo estudiantes para lista: $listaId")
-                
-                // Obtener detalles de asistencia reales
-                val detalles = supabase.postgrest["detalle_lista"]
-                    .select()
-                    .decodeList<DetalleLista>()
-                    .filter { it.listaAsistenciaId == listaId && it.presente }
-                
-                // Obtener información de estudiantes para cada detalle
+
+                // 1. Obtener TODOS los estudiantes del sistema
                 val todosEstudiantes = supabase.postgrest["estudiante"]
                     .select()
                     .decodeList<Estudiante>()
-                
-                val estudiantes = detalles.mapNotNull { detalle ->
-                    val estudiante = todosEstudiantes.firstOrNull { it.id == detalle.estudianteId }
-                    if (estudiante != null) {
-                        EstudiantesAsistenciaAdapter.EstudianteAsistencia(
-                            estudiante = estudiante,
-                            detalle = detalle
-                        )
-                    } else null
+
+                Log.d("ListaAsistenciaService", "Total de estudiantes en el sistema: ${todosEstudiantes.size}")
+
+                // 2. Obtener detalles de asistencia de esta lista específica
+                val detalles = supabase.postgrest["detalle_lista"]
+                    .select()
+                    .decodeList<DetalleLista>()
+                    .filter { it.listaAsistenciaId == listaId }
+
+                Log.d("ListaAsistenciaService", "Detalles de asistencia registrados: ${detalles.size}")
+
+                // 3. Crear mapa de detalles por estudiante_id para búsqueda rápida
+                val mapaDetalles = detalles.associateBy { it.estudianteId }
+
+                // 4. Para cada estudiante del sistema, crear un registro con su estado
+                val estudiantes = todosEstudiantes.map { estudiante ->
+                    val detalleExistente = mapaDetalles[estudiante.id]
+                    
+                    val detalle = detalleExistente ?: DetalleLista(
+                        id = -1L, // ID temporal para indicar que no hay registro real
+                        estadoAsistencia = "ausente", // Estado por defecto
+                        lugar = "Sin registro",
+                        horaEscaneada = "", // Sin hora porque no registró
+                        estudianteId = estudiante.id!!,
+                        listaAsistenciaId = listaId
+                    )
+                    
+                    EstudiantesAsistenciaAdapter.EstudianteAsistencia(
+                        estudiante = estudiante,
+                        detalle = detalle
+                    )
                 }
-                
-                Log.d("ListaAsistenciaService", "Estudiantes encontrados: ${estudiantes.size}")
-                
+
+                Log.d("ListaAsistenciaService", "Estudiantes procesados (todos): ${estudiantes.size}")
+
                 withContext(Dispatchers.Main) {
                     callback(estudiantes)
                 }
-                
+
             } catch (e: Exception) {
                 Log.e("ListaAsistenciaService", "Error al obtener estudiantes: ${e.message}")
                 withContext(Dispatchers.Main) {
@@ -302,18 +322,19 @@ class ListaAsistenciaServiceModel {
     }
     
     /**
-     * Obtiene el total de estudiantes de un grupo
+     * Obtiene el total de estudiantes del sistema.
+     * CAMBIO: Todos los estudiantes del sistema participan en todas las listas (broadcast).
      */
     fun obtenerTotalEstudiantesGrupo(grupoId: Long, callback: (Int) -> Unit) {
         scope.launch {
             try {
-                // Simulación de total de estudiantes por grupo
-                val total = when (grupoId) {
-                    1L -> 30
-                    2L -> 25
-                    3L -> 28
-                    else -> 20
-                }
+                // Obtener total real de estudiantes del sistema
+                val todosEstudiantes = supabase.postgrest["estudiante"]
+                    .select()
+                    .decodeList<Estudiante>()
+                
+                val total = todosEstudiantes.size
+                Log.d("ListaAsistenciaService", "Total de estudiantes en el sistema: $total")
                 
                 withContext(Dispatchers.Main) {
                     callback(total)

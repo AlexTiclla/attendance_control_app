@@ -1,5 +1,6 @@
 package com.example.attendance_control_app.view.student.adapter
 
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -7,7 +8,8 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.attendance_control_app.R
-import com.example.attendance_control_app.model.services.AsistenciaServiceModel
+import com.example.attendance_control_app.model.services.AsistenciaService
+import com.example.attendance_control_app.util.EstadoAsistenciaUtil
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -17,8 +19,8 @@ import java.util.Locale
  * Adaptador para mostrar el historial de asistencias en RecyclerView
  */
 class HistorialAdapter(
-    private var asistencias: List<AsistenciaServiceModel.DetalleAsistenciaCompleto> = emptyList(),
-    private val onItemClick: (AsistenciaServiceModel.DetalleAsistenciaCompleto) -> Unit = {}
+    private var asistencias: List<AsistenciaService.DetalleAsistenciaCompleto> = emptyList(),
+    private val onItemClick: (AsistenciaService.DetalleAsistenciaCompleto) -> Unit = {}
 ) : RecyclerView.Adapter<HistorialAdapter.HistorialViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HistorialViewHolder {
@@ -36,7 +38,7 @@ class HistorialAdapter(
     /**
      * Actualiza la lista de asistencias
      */
-    fun actualizarAsistencias(nuevasAsistencias: List<AsistenciaServiceModel.DetalleAsistenciaCompleto>) {
+    fun actualizarAsistencias(nuevasAsistencias: List<AsistenciaService.DetalleAsistenciaCompleto>) {
         asistencias = nuevasAsistencias
         notifyDataSetChanged()
     }
@@ -50,21 +52,42 @@ class HistorialAdapter(
         private val txtUbicacion: TextView = itemView.findViewById(R.id.txtUbicacion)
         private val indicadorPresente: View = itemView.findViewById(R.id.indicadorPresente)
 
-        fun bind(item: AsistenciaServiceModel.DetalleAsistenciaCompleto) {
+        fun bind(item: AsistenciaService.DetalleAsistenciaCompleto) {
             val detalle = item.detalle
             val lista = item.lista
             val grupo = item.grupo
             val materia = item.materia
 
-            // Configurar estado de asistencia
-            if (detalle.presente) {
-                imgEstado.setImageResource(R.drawable.ic_check_circle_24)
-                imgEstado.setColorFilter(itemView.context.getColor(android.R.color.holo_green_dark))
-                indicadorPresente.setBackgroundColor(itemView.context.getColor(android.R.color.holo_green_dark))
-            } else {
-                imgEstado.setImageResource(R.drawable.ic_assignment_24)
-                imgEstado.setColorFilter(itemView.context.getColor(android.R.color.holo_red_dark))
-                indicadorPresente.setBackgroundColor(itemView.context.getColor(android.R.color.holo_red_dark))
+            // CAMBIO: Configurar estado de asistencia usando el nuevo sistema de estados
+            val colorHex = EstadoAsistenciaUtil.obtenerColor(detalle.estadoAsistencia)
+            val color = Color.parseColor(colorHex)
+
+            when (detalle.estadoAsistencia) {
+                EstadoAsistenciaUtil.PRESENTE -> {
+                    imgEstado.setImageResource(R.drawable.ic_check_circle_24)
+                    imgEstado.setColorFilter(color)
+                    indicadorPresente.setBackgroundColor(color)
+                }
+                EstadoAsistenciaUtil.TARDE -> {
+                    imgEstado.setImageResource(R.drawable.ic_check_circle_24)
+                    imgEstado.setColorFilter(color)
+                    indicadorPresente.setBackgroundColor(color)
+                }
+                EstadoAsistenciaUtil.JUSTIFICADO -> {
+                    imgEstado.setImageResource(R.drawable.ic_check_circle_24)
+                    imgEstado.setColorFilter(color)
+                    indicadorPresente.setBackgroundColor(color)
+                }
+                EstadoAsistenciaUtil.AUSENTE -> {
+                    imgEstado.setImageResource(R.drawable.ic_assignment_24)
+                    imgEstado.setColorFilter(color)
+                    indicadorPresente.setBackgroundColor(color)
+                }
+                else -> {
+                    imgEstado.setImageResource(R.drawable.ic_assignment_24)
+                    imgEstado.setColorFilter(color)
+                    indicadorPresente.setBackgroundColor(color)
+                }
             }
 
             // Configurar fecha y hora

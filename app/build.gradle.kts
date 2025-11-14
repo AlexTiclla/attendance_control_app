@@ -20,6 +20,28 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+        
+        // ✅ Leer variables de local.properties sin usar java.util.Properties
+        val localPropertiesFile = rootProject.file("local.properties")
+        var supabaseUrl = ""
+        var supabaseAnonKey = ""
+        
+        if (localPropertiesFile.exists()) {
+            localPropertiesFile.readLines().forEach { line ->
+                when {
+                    line.startsWith("SUPABASE_URL=") -> {
+                        supabaseUrl = line.substringAfter("=").trim()
+                    }
+                    line.startsWith("SUPABASE_ANON_KEY=") -> {
+                        supabaseAnonKey = line.substringAfter("=").trim()
+                    }
+                }
+            }
+        }
+        
+        // ✅ Crear campos BuildConfig para Supabase
+        buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"$supabaseAnonKey\"")
     }
 
     buildTypes {
@@ -41,6 +63,7 @@ android {
     buildFeatures {
         compose = true
         viewBinding = true
+        buildConfig = true  // ← AGREGAR ESTA LÍNEA
     }
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.3"
@@ -50,6 +73,7 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    
 }
 
 dependencies {
@@ -96,10 +120,16 @@ dependencies {
     
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+
+        // LifecycleScope
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
     
     // QR Code Scanning
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation("com.google.zxing:core:3.5.2")
+    
+    // Image Loading (Coil)
+    implementation("io.coil-kt:coil:2.5.0")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

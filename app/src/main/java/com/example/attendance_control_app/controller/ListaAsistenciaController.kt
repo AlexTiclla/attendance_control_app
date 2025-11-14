@@ -1,8 +1,8 @@
 package com.example.attendance_control_app.controller
 
 import com.example.attendance_control_app.model.entities.*
-import com.example.attendance_control_app.model.services.AuthServiceModel
-import com.example.attendance_control_app.model.services.ListaAsistenciaServiceModel
+import com.example.attendance_control_app.model.services.AuthService
+import com.example.attendance_control_app.model.services.ListaAsistenciaService
 import com.example.attendance_control_app.util.SharedPreferencesHelper
 import com.example.attendance_control_app.view.teacher.*
 import com.example.attendance_control_app.view.adapters.EstudiantesAsistenciaAdapter
@@ -18,8 +18,8 @@ class ListaAsistenciaController {
     
     // === MODELO (Model) ===
     // Los servicios que representan el modelo de datos y lógica de negocio
-    private val authServiceModel = AuthServiceModel()
-    private val listaAsistenciaServiceModel = ListaAsistenciaServiceModel()
+    private val AuthService = AuthService()
+    private val ListaAsistenciaService = ListaAsistenciaService()
     private val sharedPreferencesHelper: SharedPreferencesHelper
     
     // Constructor para las diferentes vistas
@@ -48,8 +48,8 @@ class ListaAsistenciaController {
     }
     
     private fun inicializar() {
-        authServiceModel.inicializar(sharedPreferencesHelper)
-        listaAsistenciaServiceModel.inicializar(sharedPreferencesHelper)
+        AuthService.inicializar(sharedPreferencesHelper)
+        ListaAsistenciaService.inicializar(sharedPreferencesHelper)
     }
     
     /**
@@ -57,18 +57,18 @@ class ListaAsistenciaController {
      */
     fun validarSesionDocente(): Boolean {
         return try {
-            if (!authServiceModel.estaLogueado()) return false
+            if (!AuthService.estaLogueado()) return false
             
-            val tipoUsuario = authServiceModel.obtenerTipoUsuario()
+            val tipoUsuario = AuthService.obtenerTipoUsuario()
             if (tipoUsuario != "DOCENTE") {
                 return false
             }
             
-            val userId = authServiceModel.obtenerUsuarioId()
-            val tipoUsuarioId = authServiceModel.obtenerIdTipoUsuario()
+            val userId = AuthService.obtenerUsuarioId()
+            val tipoUsuarioId = AuthService.obtenerIdTipoUsuario()
             
             if (userId == -1L || tipoUsuarioId == -1L) {
-                authServiceModel.invalidarSesion()
+                AuthService.invalidarSesion()
                 return false
             }
             
@@ -81,20 +81,20 @@ class ListaAsistenciaController {
     /**
      * Obtiene el nombre del usuario actual
      */
-    fun obtenerNombreUsuarioActual(): String? = authServiceModel.obtenerNombreUsuario()
+    fun obtenerNombreUsuarioActual(): String? = AuthService.obtenerNombreUsuario()
     
     /**
      * Obtiene los grupos asignados al docente actual
      */
     fun obtenerGruposDocente(callback: (List<Grupo>?) -> Unit) {
         
-        val docenteId = authServiceModel.obtenerIdTipoUsuario()
+        val docenteId = AuthService.obtenerIdTipoUsuario()
         if (docenteId == -1L) {
             callback(null)
             return
         }
         
-        listaAsistenciaServiceModel.obtenerGruposPorDocente(docenteId) { grupos ->
+        ListaAsistenciaService.obtenerGruposPorDocente(docenteId) { grupos ->
             if (grupos != null) {
                 callback(grupos)
             } else {
@@ -107,7 +107,7 @@ class ListaAsistenciaController {
      * Obtiene información de una materia por su ID
      */
     fun obtenerMateriaPorId(materiaId: Long, callback: (Materia?) -> Unit) {
-        listaAsistenciaServiceModel.obtenerMateriaPorId(materiaId) { materia ->
+        ListaAsistenciaService.obtenerMateriaPorId(materiaId) { materia ->
             if (materia != null) {
                 callback(materia)
             } else {
@@ -117,11 +117,11 @@ class ListaAsistenciaController {
     }
     
     /**
-     * Crea una nueva lista de asistencia
+     * Crea una nueva lista de asistencia con horarios dinámicos
      */
-    fun crearListaAsistencia(grupo: Grupo, callback: (ListaAsistencia?) -> Unit) {
+    fun crearListaAsistencia(grupo: Grupo, horaInicio: String, horaFin: String, callback: (ListaAsistencia?) -> Unit) {
         
-        listaAsistenciaServiceModel.crearListaAsistencia(grupo) { lista ->
+        ListaAsistenciaService.crearListaAsistencia(grupo, horaInicio, horaFin) { lista ->
             if (lista != null) {
                 callback(lista)
             } else {
@@ -135,7 +135,7 @@ class ListaAsistenciaController {
      */
     fun obtenerListaPorId(listaId: Long, callback: (ListaAsistencia?) -> Unit) {
         
-        listaAsistenciaServiceModel.obtenerListaPorId(listaId) { lista ->
+        ListaAsistenciaService.obtenerListaPorId(listaId) { lista ->
             if (lista != null) {
                 callback(lista)
             } else {
@@ -148,7 +148,7 @@ class ListaAsistenciaController {
      * Obtiene información de un grupo por su ID
      */
     fun obtenerGrupoPorId(grupoId: Long, callback: (Grupo?) -> Unit) {
-        listaAsistenciaServiceModel.obtenerGrupoPorId(grupoId) { grupo ->
+        ListaAsistenciaService.obtenerGrupoPorId(grupoId) { grupo ->
             if (grupo != null) {
                 callback(grupo)
             } else {
@@ -161,7 +161,7 @@ class ListaAsistenciaController {
      * Obtiene el contador de asistencias de una lista
      */
     fun obtenerContadorAsistencias(listaId: Long, callback: (Int) -> Unit) {
-        listaAsistenciaServiceModel.obtenerContadorAsistencias(listaId) { contador ->
+        ListaAsistenciaService.obtenerContadorAsistencias(listaId) { contador ->
             callback(contador)
         }
     }
@@ -171,7 +171,7 @@ class ListaAsistenciaController {
      */
     fun finalizarLista(listaId: Long, callback: (Boolean) -> Unit) {
         
-        listaAsistenciaServiceModel.finalizarLista(listaId) { exito ->
+        ListaAsistenciaService.finalizarLista(listaId) { exito ->
             if (exito) {
                 callback(true)
             } else {
@@ -185,7 +185,7 @@ class ListaAsistenciaController {
      */
     fun obtenerEstudiantesAsistencia(listaId: Long, callback: (List<EstudiantesAsistenciaAdapter.EstudianteAsistencia>?) -> Unit) {
         
-        listaAsistenciaServiceModel.obtenerEstudiantesAsistencia(listaId) { estudiantes ->
+        ListaAsistenciaService.obtenerEstudiantesAsistencia(listaId) { estudiantes ->
             if (estudiantes != null) {
 
                 callback(estudiantes)
@@ -200,7 +200,7 @@ class ListaAsistenciaController {
      * Obtiene el total de estudiantes de un grupo
      */
     fun obtenerTotalEstudiantesGrupo(grupoId: Long, callback: (Int) -> Unit) {
-        listaAsistenciaServiceModel.obtenerTotalEstudiantesGrupo(grupoId) { total ->
+        ListaAsistenciaService.obtenerTotalEstudiantesGrupo(grupoId) { total ->
 
             callback(total)
         }
@@ -211,14 +211,14 @@ class ListaAsistenciaController {
      */
     fun obtenerHistorialListas(callback: (List<ListaAsistencia>?) -> Unit) {
         
-        val docenteId = authServiceModel.obtenerIdTipoUsuario()
+        val docenteId = AuthService.obtenerIdTipoUsuario()
         if (docenteId == -1L) {
 
             callback(null)
             return
         }
         
-        listaAsistenciaServiceModel.obtenerHistorialListas(docenteId) { listas ->
+        ListaAsistenciaService.obtenerHistorialListas(docenteId) { listas ->
             if (listas != null) {
                 callback(listas)
             } else {

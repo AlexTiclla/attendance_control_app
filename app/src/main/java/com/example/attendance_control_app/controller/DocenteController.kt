@@ -1,7 +1,7 @@
 package com.example.attendance_control_app.controller
 
 import android.util.Log
-import com.example.attendance_control_app.model.services.AuthServiceModel
+import com.example.attendance_control_app.model.services.AuthService
 import com.example.attendance_control_app.util.SharedPreferencesHelper
 import com.example.attendance_control_app.view.teacher.DocenteMainView
 
@@ -16,22 +16,22 @@ class DocenteController(vistaParam: DocenteMainView) {
     
     // === MODELO (Model) ===
     // Los servicios que representan el modelo de datos y lógica de negocio
-    private val authServiceModel = AuthServiceModel()
+    private val AuthService = AuthService()
     private val sharedPreferencesHelper = SharedPreferencesHelper(vista)
     
     init {
-        authServiceModel.inicializar(sharedPreferencesHelper)
+        AuthService.inicializar(sharedPreferencesHelper)
     }
     
-    fun estaLogueado(): Boolean = authServiceModel.estaLogueado()
+    fun estaLogueado(): Boolean = AuthService.estaLogueado()
     
     fun validarSesionActual(): Boolean {
         return try {
             if (!estaLogueado()) return false
             
-            val userId = authServiceModel.obtenerUsuarioId()
-            val tipoUsuario = authServiceModel.obtenerTipoUsuario()
-            val tipoUsuarioId = authServiceModel.obtenerIdTipoUsuario()
+            val userId = AuthService.obtenerUsuarioId()
+            val tipoUsuario = AuthService.obtenerTipoUsuario()
+            val tipoUsuarioId = AuthService.obtenerIdTipoUsuario()
             
             if (userId == -1L || tipoUsuario == null || tipoUsuarioId == -1L) {
                 cerrarSesion()
@@ -46,16 +46,16 @@ class DocenteController(vistaParam: DocenteMainView) {
         }
     }
     
-    fun obtenerTipoUsuarioActual(): String? = authServiceModel.obtenerTipoUsuario()
+    fun obtenerTipoUsuarioActual(): String? = AuthService.obtenerTipoUsuario()
     
-    fun obtenerNombreUsuarioActual(): String? = authServiceModel.obtenerNombreUsuario()
+    fun obtenerNombreUsuarioActual(): String? = AuthService.obtenerNombreUsuario()
     
     fun cerrarSesion(): Boolean {
         return try {
             Log.d("DocenteController", "Cerrando sesión del docente")
             
             // Invalidar sesión en el servicio
-            val invalidacionExitosa = authServiceModel.invalidarSesion()
+            val invalidacionExitosa = AuthService.invalidarSesion()
             
             Log.i("DocenteController", "Sesión cerrada exitosamente desde DocenteMainActivity")
             invalidacionExitosa

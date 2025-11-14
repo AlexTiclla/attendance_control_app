@@ -3,7 +3,7 @@ package com.example.attendance_control_app.controller
 import android.app.Activity
 import android.util.Log
 import android.graphics.Bitmap
-import com.example.attendance_control_app.model.services.QRServiceModel
+import com.example.attendance_control_app.model.services.QRService
 
 /**
  * Controlador para manejar funcionalidades de códigos QR
@@ -23,7 +23,7 @@ class QRController(vistaParam: Activity) {
     
     // === MODELO (Model) ===
     // Los servicios que representan el modelo de datos y lógica de negocio
-    private val qrServiceModel: QRServiceModel = QRServiceModel(vista)
+    private val QRService: QRService = QRService(vista)
     private val asistenciaController: AsistenciaController = AsistenciaController(vista)
     
 
@@ -35,14 +35,14 @@ class QRController(vistaParam: Activity) {
         Log.d(TAG, "Procesando QR: $codigoQR")
         
         return try {
-            val datosQR = qrServiceModel.decodificarQR(codigoQR)
+            val datosQR = QRService.decodificarQR(codigoQR)
             if (datosQR == null) {
                 Log.w(TAG, "No se pudo decodificar el QR")
                 return null
             }
             
             // Validar expiración
-            if (!qrServiceModel.validarExpiracion(datosQR)) {
+            if (!QRService.validarExpiracion(datosQR)) {
                 Log.w(TAG, "QR expirado")
                 return null
             }
@@ -78,7 +78,7 @@ class QRController(vistaParam: Activity) {
  * Genera un código QR a partir de una URL
  */
 fun generarQR(url: String, callback: (Bitmap?) -> Unit) {
-    qrServiceModel.generarQR(url) { bitmap ->
+    QRService.generarQR(url) { bitmap ->
         callback(bitmap)
     }
 }
@@ -87,7 +87,7 @@ fun generarQR(url: String, callback: (Bitmap?) -> Unit) {
  * Descarga y comparte un código QR
  */
 fun descargarYCompartirQR(contenido: String, codigoAsistencia: String, callback: (Boolean) -> Unit) {
-    qrServiceModel.descargarYCompartirQR(contenido, codigoAsistencia) { exito ->
+    QRService.descargarYCompartirQR(contenido, codigoAsistencia) { exito ->
         callback(exito)
     }
 }

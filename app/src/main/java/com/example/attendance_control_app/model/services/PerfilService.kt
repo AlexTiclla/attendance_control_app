@@ -11,7 +11,7 @@ import kotlinx.coroutines.withContext
  * Servicio de perfil que maneja la lógica de negocio para gestión de perfiles de usuario
  * Implementa las validaciones y operaciones de actualización de datos
  */
-class PerfilServiceModel {
+class PerfilService {
     
     private val usuarioDAO = UsuarioDAO()
     private lateinit var sharedPreferencesHelper: SharedPreferencesHelper

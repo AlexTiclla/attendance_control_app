@@ -14,7 +14,7 @@ import androidx.core.app.ActivityCompat
  * Servicio para manejar funcionalidades de geolocalización
  * Implementa la lógica de negocio para obtener y validar ubicaciones
  */
-class GeolocalizacionServiceModel(private val context: Context) : LocationListener {
+class GeolocalizacionService(private val context: Context) : LocationListener {
     
     companion object {
         private const val TAG = "GeolocalizacionService"

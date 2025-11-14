@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.example.attendance_control_app.R
 import com.example.attendance_control_app.controller.HistorialController
-import com.example.attendance_control_app.model.services.AsistenciaServiceModel
+import com.example.attendance_control_app.model.services.AsistenciaService
 import com.example.attendance_control_app.view.student.adapter.HistorialAdapter
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -32,7 +32,7 @@ class HistorialEstudianteView : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     
     // Datos
-    private var historialCompleto: List<AsistenciaServiceModel.DetalleAsistenciaCompleto> = emptyList()
+    private var historialCompleto: List<AsistenciaService.DetalleAsistenciaCompleto> = emptyList()
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -120,7 +120,7 @@ class HistorialEstudianteView : AppCompatActivity() {
     /**
      * Actualiza la vista con los datos del historial
      */
-    private fun actualizarVista(historial: List<AsistenciaServiceModel.DetalleAsistenciaCompleto>) {
+    private fun actualizarVista(historial: List<AsistenciaService.DetalleAsistenciaCompleto>) {
         if (historial.isEmpty()) {
             layoutVacio.visibility = View.VISIBLE
             recyclerHistorial.visibility = View.GONE
@@ -134,7 +134,7 @@ class HistorialEstudianteView : AppCompatActivity() {
     /**
      * Muestra el detalle de una asistencia específica
      */
-    private fun mostrarDetalleAsistencia(item: AsistenciaServiceModel.DetalleAsistenciaCompleto) {
+    private fun mostrarDetalleAsistencia(item: AsistenciaService.DetalleAsistenciaCompleto) {
         val detalle = item.detalle
         val lista = item.lista
         val grupo = item.grupo
@@ -147,7 +147,7 @@ class HistorialEstudianteView : AppCompatActivity() {
             append("👥 Grupo: ${grupo?.nombre ?: "No disponible"}\n")
             append("🕐 Registrado: ${formatearFechaHora(detalle.horaEscaneada)}\n")
             append("📍 Ubicación: ${formatearCoordenadas(detalle.lugar)}\n")
-            append("✅ Estado: ${if (detalle.presente) "Presente" else "Ausente"}")
+            append("✅ Estado: ${com.example.attendance_control_app.util.EstadoAsistenciaUtil.obtenerTexto(detalle.estadoAsistencia)}")
         }
         
         AlertDialog.Builder(this)

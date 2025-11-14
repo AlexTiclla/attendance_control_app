@@ -111,13 +111,13 @@ class AsistenciaDAOSimple(private val supabase: SupabaseClient) {
     suspend fun actualizarContadorAsistencia(idLista: Long) {
         try {
             Log.d(TAG, "Actualizando contador de asistencia para lista: $idLista")
-            
-            // Contar asistencias presentes
+
+            // CAMBIO: Contar asistencias (presente y tarde)
             val conteoResultado = supabase.postgrest.from(TABLA_DETALLE_LISTA)
                 .select()
                 .decodeList<DetalleLista>()
-                .count { it.listaAsistenciaId == idLista && it.presente }
-            
+                .count { it.listaAsistenciaId == idLista && it.estaPresente() }
+
             Log.d(TAG, "Contador actualizado - Lista: $idLista, Cantidad: $conteoResultado")
         } catch (e: Exception) {
             Log.e(TAG, "Error al actualizar contador de asistencia", e)

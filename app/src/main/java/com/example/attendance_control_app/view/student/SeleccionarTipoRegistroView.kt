@@ -45,6 +45,19 @@ class SeleccionarTipoRegistroView : AppCompatActivity() {
         findViewById<Button>(R.id.button4).setOnClickListener {
             abrirRegistroManual()
         }
+        
+        // Botón para justificar asistencia
+        findViewById<Button>(R.id.btnJustificarAsistencia).setOnClickListener {
+            abrirJustificarAsistencia()
+        }
+    }
+    
+    /**
+     * Abre la actividad para justificar asistencia
+     */
+    private fun abrirJustificarAsistencia() {
+        val intent = Intent(this, JustificarAsistenciaView::class.java)
+        startActivity(intent)
     }
     
     /**

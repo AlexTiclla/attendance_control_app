@@ -6,7 +6,6 @@ import android.graphics.Color
 import android.content.Context
 import android.content.Intent
 import android.os.Environment
-import android.provider.MediaStore
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -26,7 +25,7 @@ import java.util.Hashtable
  * Servicio para manejar funcionalidades de códigos QR
  * Implementa la lógica de negocio para decodificar y procesar QRs
  */
-class QRServiceModel(private val context: Context) {
+class QRService(private val context: Context) {
     
     companion object {
         private const val TAG = "QRService"
